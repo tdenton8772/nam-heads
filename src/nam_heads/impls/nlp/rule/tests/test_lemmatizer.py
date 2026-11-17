@@ -169,3 +169,52 @@ class TestSilentEFixes:
         tokens = _lemmatize(pipeline, "Issues surfaced during testing.")
         surfaced = [t for t in tokens if t.text == "surfaced"][0]
         assert surfaced.lemma == "surface", f"Expected 'surface', got '{surfaced.lemma}'"
+
+
+class TestKnownWordPreference:
+    """Stage 3: a verb lemma the rules make up is replaced by a known reading of the stem.
+
+    "spelled" -> "spel" sent the affordance head a word its sense table does not know; the learner
+    gave it a cell of its own (lca:717111) and the Rose Bowl record's address landed far off every
+    other affordance code (2026-11-17).
+    """
+
+    @pytest.fixture
+    def lem(self):
+        return Lemmatizer(DATA_DIR)
+
+    @pytest.mark.parametrize("word,lemma", [
+        ("spelled", "spell"), ("spelling", "spell"),    # doubled consonant kept
+        ("called", "call"),
+        ("anchored", "anchor"), ("bloomed", "bloom"),   # no silent e
+        ("barreled", "barrel"),
+        ("battled", "battle"),                          # silent e after a consonant cluster
+    ])
+    def test_made_up_lemma_replaced(self, lem, word, lemma):
+        assert lem._lemmatize_one(word, "VERB") == lemma
+
+    @pytest.mark.parametrize("word,lemma", [
+        ("stopped", "stop"), ("running", "run"), ("planned", "plan"),
+        ("hoped", "hope"), ("making", "make"), ("hired", "hire"), ("dined", "dine"),
+        ("founded", "found"), ("viewed", "view"), ("walked", "walk"),
+    ])
+    def test_known_rule_lemma_unchanged(self, lem, word, lemma):
+        assert lem._strip_verb(word) == lemma
+        assert lem._lemmatize_one(word, "VERB") == lemma
+
+    def test_no_known_reading_keeps_rule_lemma(self, lem):
+        # "zorbled": neither zorbl, zorble nor zorbl+e is a word -- the rule's lemma stands
+        assert lem._lemmatize_one("zorbled", "VERB") == lem._strip_verb("zorbled")
+
+    def test_only_verbs(self, lem):
+        assert lem._lemmatize_one("spelled", "ADJ") == "spelled"
+
+    def test_without_dictionary_behaves_as_rules(self, tmp_path):
+        bare = Lemmatizer(str(tmp_path))
+        assert bare._lemmatize_one("spelled", "VERB") == "spel"
+
+    def test_in_sentence(self, pipeline):
+        tokens = _lemmatize(pipeline, 'The cards spelled out "CALTECH".')
+        spelled = [t for t in tokens if t.text == "spelled"][0]
+        if spelled.pos == "VERB":
+            assert spelled.lemma == "spell"

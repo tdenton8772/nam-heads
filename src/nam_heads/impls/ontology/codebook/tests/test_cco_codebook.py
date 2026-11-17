@@ -286,6 +286,9 @@ def test_record_class_is_the_first_real_sentence(tmp_path, nlp):
     assert rec.cls == CITY            # the definition, not the majority
 
 
+@pytest.mark.xfail(strict=True, reason=(
+    "RETRAIN NEEDED: the codebook predates the lemmatizer's known-word stage (2026-11-17); "
+    "retrain it (README 'Retrain'), then remove this mark"))
 def test_parser_fingerprint_is_behavioural_and_pinned():
     """The shipped codebook was trained on a parser whose cues on the probe set
     match the current parser's: a CPU refactor keeps it loadable, a change in

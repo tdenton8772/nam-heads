@@ -5,6 +5,13 @@ Two stages:
 1. Exception dictionary (~3k entries): irregular verbs, nouns, adjectives
 2. POS-conditioned suffix stripping: -ing/-ed/-es/-s with doubled-consonant
    and y-rules for verbs; -ies/-es/-s for nouns; -er/-est for adjectives.
+3. Verbs only: a stripped lemma that is not a known word (the POS dictionary,
+   or an exception's lemma) is replaced by the first known spelling among the
+   stem's other readings -- the stem as is, with a silent e, undoubled. The
+   rules alone made "spelled" -> "spel", "anchored" -> "anchore", "battled" ->
+   "battl": words the affordance sense table does not know, so each became a
+   learned cell of its own (lca:717111 for "spel", 2026-11-17). With no
+   known reading the rule's lemma stands.
 
 Output always lowercased.
 """
@@ -14,7 +21,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from typing import Dict
+from typing import Dict, FrozenSet
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +44,12 @@ class Lemmatizer:
             with open(path) as f:
                 self._exceptions = json.load(f)
             logger.debug("lemmatizer.loaded exceptions=%d", len(self._exceptions))
+        known = set(self._exceptions.values())
+        path = os.path.join(data_dir, "pos_dictionary.json")
+        if os.path.exists(path):
+            with open(path) as f:
+                known.update(w.lower() for w in json.load(f))
+        self._known: FrozenSet[str] = frozenset(known)
 
     def lemmatize(self, tokens: list) -> None:
         """Lemmatize tokens in-place. Mutates each token's .lemma field."""
@@ -59,6 +72,23 @@ class Lemmatizer:
         return word
 
     def _lemmatize_verb(self, word: str) -> str:
+        """Strip verb inflections, then prefer a known word (stage 3)."""
+        lemma = self._strip_verb(word)
+        if lemma == word or not self._known or lemma in self._known:
+            return lemma
+        for suffix in ("ing", "ed"):
+            if word.endswith(suffix) and len(word) > len(suffix) + 1:
+                stem = word[:-len(suffix)]
+                readings = [stem, stem + "e"]
+                if stem[-2:] in _DOUBLE_CONSONANTS:
+                    readings.append(stem[:-1])
+                for r in readings:
+                    if r != lemma and r in self._known:
+                        return r
+                break
+        return lemma
+
+    def _strip_verb(self, word: str) -> str:
         """Strip verb inflections: -ing, -ed, -es, -s."""
         # -ing
         if word.endswith("ying") and len(word) > 4:

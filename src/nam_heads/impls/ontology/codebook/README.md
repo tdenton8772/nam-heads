@@ -59,6 +59,14 @@ workers' readouts (`diagnostics.merge_snapshots`) into
 
 ## Retrain
 
+**Retrain needed (2026-11-17):** the shipped codebook was trained on the rule
+parser before its lemmatizer gained the known-word stage (`nlp/rule/lemmatizer.py`
+stage 3: spelled -> spell, not spel; anchored -> anchor, not anchore). The parser
+fingerprint no longer matches, so the codebook loads with `parser_mismatch` set and
+logs `codebook.parser_mismatch` on every load, and
+`tests/test_cco_codebook.py::test_parser_fingerprint_is_behavioural_and_pinned` is
+a strict xfail. After retraining (below), remove that xfail mark and this note.
+
 ```bash
 python -m nam_heads.impls.ontology.codebook.training.cco_dataset \
   --corpus $NAM_DATA/wikipedia_abstracts.jsonl \
