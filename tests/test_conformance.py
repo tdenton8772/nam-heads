@@ -7,6 +7,10 @@ from nam_heads.sdk import host
 from nam_heads.sdk import testing as T
 from nam_heads.sdk.impl_meta import installed, read_impl_meta
 
+# Modules of the NAM host (src) and of NAM's shared method library (nam_core): the default heads use
+# them, and both are absent from a bare checkout of this repo.
+HOST_PACKAGES = ("src", "nam_core")
+
 IMPLS = installed()
 IDS = [f"{i.slot}.{i.name}" for i in IMPLS]
 
@@ -17,12 +21,12 @@ def test_this_repo_registers_its_heads():
 
 
 def _load_or_skip(impl):
-    """Load the implementation's class; skip when it imports the NAM host (the default heads use NAM's src
-    modules) and NAM is not on the path (set NAM_SRC)."""
+    """Load the implementation's class; skip when it imports the NAM host or nam_core (the default heads use
+    them) and NAM is not on the path (set NAM_SRC)."""
     try:
         return T.load_class(impl)
     except ModuleNotFoundError as e:
-        if (e.name or "").split(".")[0] == "src":
+        if (e.name or "").split(".")[0] in HOST_PACKAGES:
             pytest.skip(f"needs the NAM host ({e.name}); set NAM_SRC")
         raise
 
@@ -40,7 +44,7 @@ def test_declared_exports_load(impl):
     if T.unavailable(impl):
         pytest.skip(f"unavailable here: {T.unavailable(impl)}")
     problems = T.check_provides(impl)
-    if any("No module named 'src" in p for p in problems):
+    if any(f"No module named '{m}" in p for p in problems for m in HOST_PACKAGES):
         pytest.skip(f"needs the NAM host; set NAM_SRC ({problems[0]})")
     assert problems == []
 
@@ -82,7 +86,7 @@ def test_one_parser_subclass(impl):
     try:
         mod = importlib.import_module(impl.module)
     except ModuleNotFoundError as e:
-        if (e.name or "").split(".")[0] == "src":
+        if (e.name or "").split(".")[0] in HOST_PACKAGES:
             pytest.skip(f"needs the NAM host ({e.name}); set NAM_SRC")
         raise
     found = [c for _, c in inspect.getmembers(mod, inspect.isclass)

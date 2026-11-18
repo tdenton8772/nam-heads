@@ -12,7 +12,7 @@ from ..normalization import (
     EntityCandidate,
 )
 from nam_heads.sdk import EncoderHead
-from src.nlp.interfaces import (
+from nam_heads.sdk.parse import (
     Token, NounChunk, ParsedDocument, Entity, Sentence,
     _extract_noun_chunks,
 )

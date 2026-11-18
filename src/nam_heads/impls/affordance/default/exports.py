@@ -38,5 +38,5 @@ def axis_encoder():
     if os.getenv("NAM_AFFORDANCE_SENSES", "0") == "1":
         from .senses import SenseTableAxisEncoder, table
         return SenseTableAxisEncoder(table())
-    from src.encoders.axis_encoder import package_axis_encoder
+    from nam_core.axis_encoder import package_axis_encoder
     return package_axis_encoder("affordance", Path(__file__).resolve().parent / "encoder" / "charcnn")

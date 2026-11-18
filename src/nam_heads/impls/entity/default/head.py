@@ -17,7 +17,7 @@ from .codebook.compound_filter import is_meaningful_compound
 from .generic_nouns import is_generic_noun
 from .concepts import (ConceptLearner, gate_enabled, in_seed, learnable, learning_enabled,
                        needs_concept, record_fingerprint)
-from src.nlp import get_nlp_service
+from nam_heads.sdk import host as _host
 
 # What this default plugin declares (docs/design-head-plugins.md section 3), read with ast
 # (nam_heads.sdk.impl_meta.read_module_literal): literals only. "resources" are the per-container
@@ -1203,7 +1203,7 @@ class EntityEncoder(EncoderHead):
     def _get_rule_nlp(self):
         """Lazy-init the rule NLP backend (singleton)."""
         if self._rule_nlp is None:
-            self._rule_nlp = get_nlp_service(backend="rule", auto_start=True)
+            self._rule_nlp = _host.parser()
         return self._rule_nlp
 
     def _parse_text(self, text: str):

@@ -14,7 +14,7 @@ import logging
 import os
 from typing import Any, Dict, List, Optional
 
-from src.nlp.interfaces import (
+from nam_heads.sdk.parse import (
     Entity,
     NLPService,
     ParsedDocument,
@@ -79,7 +79,7 @@ class RuleNLPService(NLPService):
     def _skeleton(doc: ParsedDocument, title: str):
         """NLP1. A failure leaves an empty skeleton and is logged: the parse
         itself is never lost to it."""
-        from src.nlp.sketch import Skeleton, build_skeleton
+        from nam_core.sketch import Skeleton, build_skeleton
         try:
             return build_skeleton(doc, title or "")
         except Exception:

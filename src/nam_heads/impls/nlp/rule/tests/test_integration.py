@@ -2,7 +2,7 @@
 
 import pytest
 from .. import RuleNLPService
-from src.nlp.interfaces import ParsedDocument, Token, Entity, Sentence
+from nam_heads.sdk.parse import ParsedDocument, Token, Entity, Sentence
 
 
 @pytest.fixture

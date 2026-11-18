@@ -13,7 +13,7 @@ CATEGORY_CLASS = {
 from nam_heads.impls.context.default.head import ContextEncoder
 from src.encoders.registry import EncodingResult, SemanticAddress
 from nam_heads.impls.nlp.rule import RuleNLPService
-from src.nlp.interfaces import Entity
+from nam_heads.sdk.parse import Entity
 
 # Texts are encoded without a doc: the head parses them (record_parse, the
 # rule parser), the parse a rollback to this head would read at ingest.

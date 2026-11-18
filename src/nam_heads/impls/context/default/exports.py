@@ -27,5 +27,5 @@ def seed() -> List[Tuple[str, bytes]]:
 
 def axis_encoder():
     """This head's own encoder, from its own package (``encoder/charcnn``)."""
-    from src.encoders.axis_encoder import package_axis_encoder
+    from nam_core.axis_encoder import package_axis_encoder
     return package_axis_encoder("context", Path(__file__).resolve().parent / "encoder" / "charcnn")

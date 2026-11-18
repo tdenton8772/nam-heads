@@ -112,8 +112,8 @@ class ParticularContextEncoder(EncoderHead):
         doc = (context or {}).get("spacy_doc")
         if doc is None and text:
             if self._nlp is None:
-                from src.nlp import get_nlp_service
-                self._nlp = get_nlp_service()
+                from nam_heads.sdk import host
+                self._nlp = host.parser()
             doc = self._nlp.parse(text)
         return doc
 

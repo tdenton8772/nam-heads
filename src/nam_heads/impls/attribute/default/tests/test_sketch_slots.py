@@ -15,8 +15,8 @@ for _k in ("NAM_ATTRIBUTE_STORE_BACKEND", "NAM_AFFORDANCE_STORE_BACKEND", "NAM_C
 os.environ.setdefault("NAM_KV_ON_MISS", "0")
 
 from nam_heads.impls.attribute.default.head import AttributeEncoder
-from src.nlp.sketch import EntityRef, resolve_sketch
-from src.nlp.sketch.model import RESOLVED_CONTRACT
+from nam_core.sketch import EntityRef, resolve_sketch
+from nam_heads.sdk.sketch_model import RESOLVED_CONTRACT
 
 
 @pytest.fixture(scope="module")

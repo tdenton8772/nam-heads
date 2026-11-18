@@ -23,7 +23,7 @@ import zlib
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from src.encoders.axis_encoder import NULL_CODE, NULL_VALUE, AxisEncoder
+from nam_core.axis_encoder import NULL_CODE, NULL_VALUE, AxisEncoder
 
 FRAME_WORDS = frozenset(
     "up down out off in on over away back about around through into onto upon across along by for from "

@@ -38,9 +38,9 @@ from .storage.factory import create_category_store
 from .predication import attribute_values, candidate_values
 from . import learning as L
 from .predication import LINK_WEIGHT as P_LINK_WEIGHT
-from src.encoders.sketch_slots import MentionIndex, resolved_sketch, span_chains
-from src.nlp.sketch.model import RESOLVED_CONTRACT as SKETCH_CONTRACT
-from src.encoders.record_parse import with_parse
+from nam_core.sketch_slots import MentionIndex, resolved_sketch, span_chains
+from nam_heads.sdk.sketch_model import RESOLVED_CONTRACT as SKETCH_CONTRACT
+from nam_core.record_parse import with_parse
 
 # What this default plugin declares (docs/design-head-plugins.md section 3), read with ast
 # (nam_heads.sdk.impl_meta.read_module_literal): literals only. "resources" are the per-container

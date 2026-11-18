@@ -14,7 +14,7 @@ from nam_heads.impls.attribute.default.head import AttributeEncoder
 from nam_heads.impls.attribute.default.storage.memory_store import MemoryCategoryStore
 from src.encoders.registry import EncodingResult, SemanticAddress
 from nam_heads.impls.nlp.rule import RuleNLPService
-from src.nlp.interfaces import ParsedDocument, Sentence, Token
+from nam_heads.sdk.parse import ParsedDocument, Sentence, Token
 
 # A text encoded without a doc is parsed by the head itself (record_parse:
 # the rule parser); a test that builds its own doc uses the same parser.

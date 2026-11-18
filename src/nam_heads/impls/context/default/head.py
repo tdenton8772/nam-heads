@@ -50,7 +50,7 @@ from .normalizers import (
     normalize_institutional,
 )
 from .storage.factory import create_context_store
-from src.encoders.record_parse import with_parse
+from nam_core.record_parse import with_parse
 
 # What this default plugin declares (docs/design-head-plugins.md section 3), read with ast
 # (nam_heads.sdk.impl_meta.read_module_literal): literals only. "resources" are the per-container

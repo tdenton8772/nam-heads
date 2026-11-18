@@ -14,14 +14,21 @@ by importing NAM, so the package installs and tests on its own:
 - ``ort_session_options(max_threads)``: onnxruntime options sized for this
   process. The host's version reads the container's CPU limit; the fallback
   uses ``os.cpu_count()``.
+- ``export(slot, name, default)``: an export (``nam_heads.sdk.exports``) of the
+  implementation the host selected for ``slot``, and ``impl_key(slot)``, a stable
+  identity of that implementation. NAM registers its head-slot selection; the
+  fallback reads the installed ``nam.heads`` entry points (``nlp.rule`` for the
+  parser slot, ``<slot>.default`` for every other slot).
 - ``open_store(spec, slot, impl, mode)``: a head store handle
   (``nam_heads.sdk.store``). The host's backs it with its session bucket and
   node caches; the fallback is an in-memory store, shared by scope within the
   process, writable unless ``mode`` is "query".
 """
 
+import importlib
 import os
-from typing import Any, Callable, Optional
+import threading
+from typing import Any, Callable, Dict, Optional, Tuple
 
 
 class HostUnavailable(RuntimeError):
@@ -110,3 +117,117 @@ def open_store(spec, slot: str, impl: str, mode: str = "ingest"):
 def reset_memory_stores() -> None:
     """Drop the fallback stores (tests)."""
     _memory_stores.clear()
+
+
+# ---------------------------------------------------------------- exports
+
+MISSING = object()
+
+
+class ExportUnavailable(LookupError):
+    """No implementation could be resolved for the slot, or it does not provide the export."""
+
+
+class ExportResolver:
+    """What a host registers with ``set_export_resolver``."""
+
+    def export(self, slot: str, name: str, default: Any = MISSING) -> Any:
+        raise NotImplementedError
+
+    def impl_key(self, slot: str) -> str:
+        raise NotImplementedError
+
+
+_resolver: Optional[ExportResolver] = None
+_resolver_lock = threading.Lock()
+
+
+def set_export_resolver(resolver: Optional[ExportResolver]) -> None:
+    """The host's slot selection (None restores the installed-defaults fallback)."""
+    global _resolver
+    with _resolver_lock:
+        _resolver = resolver
+
+
+def _current_resolver() -> ExportResolver:
+    global _resolver
+    r = _resolver
+    if r is None:
+        with _resolver_lock:
+            if _resolver is None:
+                _resolver = InstalledDefaults()
+            r = _resolver
+    return r
+
+
+def export(slot: str, name: str, default: Any = MISSING) -> Any:
+    """Export ``name`` of the implementation selected for ``slot``: ``default`` when it does not
+    provide one, ``ExportUnavailable`` when there is no default."""
+    return _current_resolver().export(slot, name, default)
+
+
+def impl_key(slot: str) -> str:
+    """A stable identity of the implementation selected for ``slot``."""
+    return _current_resolver().impl_key(slot)
+
+
+class InstalledDefaults(ExportResolver):
+    """Selects from the installed ``nam.heads`` entry points: ``selection`` maps slot -> name;
+    ``nlp`` defaults to ``rule``, every other slot to ``default``."""
+
+    def __init__(self, selection: Optional[Dict[str, str]] = None):
+        self._selection = dict({"nlp": "rule"}, **(selection or {}))
+        self._lock = threading.RLock()
+        self._impls: Optional[Dict[Tuple[str, str], Any]] = None
+        self._provides: Dict[str, Dict[str, Any]] = {}
+        self._values: Dict[Tuple[str, str], Any] = {}
+
+    def _impl(self, slot: str):
+        from .impl_meta import installed
+        if self._impls is None:
+            self._impls = {(i.slot, i.name): i for i in installed()}
+        name = self._selection.get(slot, "default")
+        impl = self._impls.get((slot, name))
+        if impl is None:
+            raise ExportUnavailable(f"no installed implementation {slot}.{name}")
+        return impl
+
+    def impl_key(self, slot: str) -> str:
+        with self._lock:
+            return self._impl(slot).package
+
+    def export(self, slot: str, name: str, default: Any = MISSING) -> Any:
+        from .exports import load_export, parse_provides
+        from .impl_meta import read_impl_meta
+        with self._lock:
+            impl = self._impl(slot)
+            provides = self._provides.get(impl.package)
+            if provides is None:
+                meta, _problems = read_impl_meta(impl.head)
+                meta = meta or {}
+                provides = parse_provides(meta.get("provides"), meta.get("contract", ""))
+                self._provides[impl.package] = provides
+            ref = provides.get(name)
+            if ref is None:
+                if default is MISSING:
+                    raise ExportUnavailable(f"{slot}.{impl.name} does not provide {name!r}")
+                return default
+            key = (impl.package, name)
+            if key not in self._values:
+                self._values[key] = load_export(impl.package, ref)
+            return self._values[key]
+
+    def parser(self):
+        """A new instance of the selected ``nlp`` implementation's ``Parser`` (the one subclass its
+        ``head.py`` defines). A host without its own parser registers it:
+        ``set_parser_factory(InstalledDefaults().parser)``."""
+        from .parser import Parser
+        with self._lock:
+            module = self._impl("nlp").module
+        mod = importlib.import_module(module)
+        classes = [v for v in vars(mod).values()
+                   if isinstance(v, type) and issubclass(v, Parser) and v is not Parser
+                   and v.__module__ == mod.__name__]
+        if len(classes) != 1:
+            raise ExportUnavailable(f"{module} defines {len(classes)} Parser subclasses, not 1")
+        return classes[0]()

@@ -30,7 +30,11 @@ src/nam_heads/
     head.py                EncoderHead, EncodingResult, SemanticAddress
     impl_meta.py           IMPL_META: read, checked, discovered (entry points)
     exports.py             what host stages may read from an implementation besides the head (IMPL_META provides)
-    host.py                what a head borrows from the host: parser, axis encoder, CPU budget, stores
+    host.py                what a head borrows from the host: parser, axis encoder, CPU budget, stores,
+                           and the exports of the implementations the host selects
+    parse.py               the parse a head reads (ParsedDocument, tokens, sentences, entities)
+    sketch_model.py        the sentence sketch's data model (skeleton and resolved sketch)
+    wire_field.py          fields decoded from the wire on first read
     store.py, merge.py     head stores: state a head keeps between records, and their merges
     learner.py             head learning: parking a record, and the learner part that decides its values
     sentence_ontology.py   how the host derives per-sentence classes
@@ -59,11 +63,11 @@ Without NAM, the tests that need NAM, or the model files, skip:
   `NAM_GAIUS_CACHE_DIR` to keep the class bank between runs.
 - **NAM as the host.** Heads never parse: the host passes its parse in
   `context["spacy_doc"]`. The default heads (`nlp.rule` and the entity,
-  attribute, affordance and context defaults) are also written against NAM's
-  host modules (its session-store clients and node cache, `src.nlp`, record
-  parsing, the sentence sketch, the axis encoder), so their packages import
-  only inside NAM. With NAM checked out next to this repo, everything runs:
-  `NAM_SRC=../nam-0.0.1/nam pytest`.
+  attribute, affordance and context defaults) also use NAM's session-store
+  clients and node cache, and NAM's method library `nam_core` (record parsing,
+  the sentence sketch, the axis encoder), which is not public; their packages
+  import only inside NAM, and their tests skip without it. With NAM checked out
+  next to this repo, everything runs: `NAM_SRC=../nam-0.0.1/nam pytest`.
 
 ## Plugin packages
 

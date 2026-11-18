@@ -84,9 +84,9 @@ IMPL_META = {
 from .predicates import BE_FORMS, _SEED_UNFOLDED, extract_predicates
 from . import senses as _senses
 from .predicate_store import PendingObservations, StoreLexicon, supports_docs
-from src.encoders.sketch_slots import action_slots, resolved_sketch
-from src.nlp.sketch.model import RESOLVED_CONTRACT as SKETCH_CONTRACT
-from src.encoders.record_parse import with_parse
+from nam_core.sketch_slots import action_slots, resolved_sketch
+from nam_heads.sdk.sketch_model import RESOLVED_CONTRACT as SKETCH_CONTRACT
+from nam_core.record_parse import with_parse
 
 logger = logging.getLogger(__name__)
 if not logger.handlers:
@@ -220,7 +220,7 @@ class AffordanceEncoder(EncoderHead):
     }
 
     def config_summary(self) -> Dict:
-        from src.addressing.predicate_linking import MAX_AFFS_PER_BUNDLE, PRED_WINDOW
+        from nam_core.predicate_linking import MAX_AFFS_PER_BUNDLE, PRED_WINDOW
         from .predicate_store import (LEARN_BASE_MIN_BARE, LEARN_BASE_MIN_INFLECTED,
                                       LEARN_PHRASAL_MIN, LEARN_PHRASAL_RATIO, ONT_FREQ_MIN)
         return {
