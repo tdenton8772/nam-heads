@@ -14,7 +14,7 @@ def create_entity_store(
     backend = backend.lower()
 
     try:
-        if backend in ("couchbase_kv", "couchbase"):
+        if backend in ("kv", "couchbase_kv", "couchbase"):
             from .couchbase_kv_store import CouchbaseKVEntityStore
             from src.storage.backends.kv_registry import KVRegistry, kv_kwargs_from_env
             import os

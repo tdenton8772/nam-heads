@@ -17,7 +17,7 @@ def create_category_store(
     """Create a CategoryStore instance.
 
     Args:
-        backend: ``"couchbase_kv"`` or ``"memory"``
+        backend: ``"kv"`` (the session bucket) or ``"memory"``
         fallback: backend to use if primary fails (default ``"memory"``)
         path: unused (retained for API compatibility)
         seed: if True, populate the store with seed categories from definitions.py
@@ -49,7 +49,7 @@ def create_category_store(
 
 
 def _make_store(backend: str, path: Optional[str], kv_on_cache_miss: bool = True) -> CategoryStore:
-    if backend in ("couchbase_kv", "couchbase"):
+    if backend in ("kv", "couchbase_kv", "couchbase"):
         from .couchbase_kv_store import CouchbaseKVCategoryStore
         from src.storage.backends.kv_registry import KVRegistry, kv_kwargs_from_env
         import os
