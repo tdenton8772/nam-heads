@@ -23,12 +23,33 @@ None when the key has no value yet.
 ``vote_set`` and ``g_counter`` reproduce, byte for byte, NAM's context and
 affordance store merges (tests/test_store.py checks this against NAM when
 NAM_SRC is set). A value of another shape passes through as ``lww``, as there.
+
+One rule of the closed set is parameterized by an implementation export
+(``PARAMETERIZED``): it needs a function only the implementation has, so the
+host resolves that export for the slot and binds it (``bind``). A rule whose
+export cannot be resolved is not applied: the host keeps its plain behaviour
+and never guesses.
+
+- ``attribute_row`` (export ``category_for(row) -> str``): an attribute store
+  row, ``json.dumps(row, sort_keys=True)``. Set fields are unioned (kinds,
+  ontologies, classes), support lists are bounded min-sets (person_support,
+  kind_support: the ROLE_SUPPORT / KIND_SUPPORT smallest), and the seed flags
+  stay (role_source "seed", kind False from the seed); role and kind are learned
+  once a support list is full. A curated row (confidence >= 1.0) keeps its
+  category; otherwise the category is ``category_for(merged row)`` at
+  confidence 0.5. It is ``learning.merge(row, observation)`` of the default
+  attribute implementation, lifted to two rows: commutative and idempotent.
+  Both values must be JSON objects, else the new value passes through.
+
+Session push (design-nam-lite 12.7 item 3) applies a key's rule in both orders:
+if they agree, the pair merged and the result is written; if not, the rule let
+one side pass through, and the cluster's value stands.
 """
 
 from __future__ import annotations
 
 import json
-from typing import Callable, Dict, Optional
+from typing import Callable, Dict, Optional, Tuple
 
 Merge = Callable[[Optional[bytes], bytes], bytes]
 
@@ -166,7 +187,101 @@ MERGES: Dict[str, Merge] = {
 }
 
 
+# attribute_row: the default attribute implementation's support bounds and learned confidence
+# (impls/attribute/default/learning.py ROLE_SUPPORT, KIND_SUPPORT, LEARNED_CONFIDENCE)
+ROW_ROLE_SUPPORT = 3
+ROW_KIND_SUPPORT = 3
+ROW_LEARNED_CONFIDENCE = 0.5
+
+
+def _row(raw: Optional[bytes]) -> Optional[dict]:
+    try:
+        d = json.loads(raw) if raw else None
+    except (ValueError, TypeError):
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def _pick(a, b):
+    """The same one of two different values whatever their order."""
+    return max((a, b), key=lambda v: json.dumps(v, sort_keys=True))
+
+
+def attribute_row(old: Optional[bytes], new: bytes, category_for: Callable[[dict], str]) -> bytes:
+    if old is None:
+        return new
+    a, b = _row(old), _row(new)
+    if a is None or b is None:
+        return new
+    out: Dict = {}
+    for k in sorted(set(a) | set(b)):                     # fields this rule does not know: kept
+        if k in a and k in b and a[k] != b[k]:
+            out[k] = _pick(a[k], b[k])
+        else:
+            out[k] = a[k] if k in a else b[k]
+    for f in ("kinds", "ontologies", "classes"):
+        if f in a or f in b:
+            out[f] = sorted(set(a.get(f, [])) | set(b.get(f, [])))
+    support = sorted(set(a.get("person_support", [])) | set(b.get("person_support", [])))[:ROW_ROLE_SUPPORT]
+    if support:
+        out["person_support"] = support
+    seed_role = [d for d in (a, b) if d.get("role_source") == "seed"]
+    if seed_role:                                          # a seed's role is never relearned
+        r = seed_role[0] if len(seed_role) == 1 else max(seed_role, key=lambda d: json.dumps(d.get("role")))
+        out["role"], out["role_source"] = r.get("role"), "seed"
+        if "role" not in r:
+            del out["role"]
+    elif len(support) >= ROW_ROLE_SUPPORT:
+        out["role"], out["role_source"] = True, "learned"
+    ksupport = sorted(set(a.get("kind_support", [])) | set(b.get("kind_support", [])))[:ROW_KIND_SUPPORT]
+    if ksupport:
+        out["kind_support"] = ksupport
+    true_kind = [d for d in (a, b) if d.get("kind") is True]
+    if true_kind:                                          # a kind once learned stays
+        src = sorted(d.get("kind_source") for d in true_kind if "kind_source" in d)
+        out["kind"] = True
+        if src:
+            out["kind_source"] = src[-1]
+    elif len(ksupport) >= ROW_KIND_SUPPORT:
+        out["kind"], out["kind_source"] = True, "learned"
+    curated = [d for d in (a, b) if float(d.get("confidence", 0)) >= 1.0]
+    if curated:
+        c = curated[0] if len(curated) == 1 else _pick(*curated)
+        for f in ("category", "confidence"):
+            if f in c:
+                out[f] = c[f]
+    else:
+        out["category"] = category_for(out)
+        out["confidence"] = ROW_LEARNED_CONFIDENCE
+    return json.dumps(out, sort_keys=True).encode("utf-8")
+
+
+# rule -> the implementation export it needs (see the module docstring)
+PARAMETERIZED: Dict[str, Tuple[str, Callable]] = {
+    "attribute_row": ("category_for", attribute_row),
+}
+
+
+def bind(name: str, export: Callable) -> Merge:
+    """A parameterized rule with its implementation export."""
+    _need, rule = PARAMETERIZED[name]
+    return lambda old, new: rule(old, new, export)
+
+
+def needs(name: str) -> Optional[str]:
+    """The export a rule needs, or None for a plain rule."""
+    hit = PARAMETERIZED.get(name)
+    return hit[0] if hit else None
+
+
+def known(name: str) -> bool:
+    return name in MERGES or name in PARAMETERIZED
+
+
 def get(name: str) -> Merge:
+    """A plain rule. A parameterized one is ``bind``-ed with its export instead."""
+    if name in PARAMETERIZED:
+        raise KeyError(f"merge {name!r} needs the implementation export {PARAMETERIZED[name][0]!r}: bind() it")
     try:
         return MERGES[name]
     except KeyError:

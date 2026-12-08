@@ -64,7 +64,13 @@ IMPL_META = {
         "title_spans": "predication:title_spans",
         "seed": "exports:seed",
         "axis_encoder": "exports:axis_encoder",
+        "category_for": "exports:category_for",
     },
+    # The session store this head keeps, as the session bucket lays it out (src.storage.session_layout
+    # in NAM: the existing physical prefix, so no stored byte moves). Its rule is the session push's
+    # (design-nam-lite 12.7 item 3); the head's own writes are unchanged.
+    "stores": [{"name": "categories", "scope": "slot",
+                "families": [{"prefix": "acat::", "merge": "attribute_row"}]}],
 }
 
 logger = logging.getLogger(__name__)

@@ -21,6 +21,12 @@ def seed() -> List[Tuple[str, bytes]]:
     return out
 
 
+def category_for(row: dict) -> str:
+    """A learned row's category, as ``learning.merge`` sets it: the ``attribute_row`` merge's export."""
+    from .learning import _category_for
+    return _category_for(row)
+
+
 def axis_encoder():
     """This head's own encoder, from its own package (``encoder/charcnn``)."""
     from nam_core.axis_encoder import package_axis_encoder

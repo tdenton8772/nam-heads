@@ -55,7 +55,7 @@ def test_the_defaults_provide_what_nam_reads():
             "ontology.codebook": {"merge_diagnostics"},
             "entity.default": {"normalize_mention", "comparator", "open_store"},
             "attribute.default": {"entity_admits", "evidence_exclusions_enabled", "title_spans", "seed",
-                                  "axis_encoder"},
+                                  "axis_encoder", "category_for"},
             "affordance.default": {"verb_synonyms", "verb_categories", "verb_bases", "resolve_base",
                                    "phrasal_verbs", "link_profile", "senses_enabled", "seed", "axis_encoder"},
             "context.default": {"entity_profile", "admit_context", "select_contexts", "seed", "axis_encoder"}}

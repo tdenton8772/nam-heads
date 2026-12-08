@@ -62,6 +62,10 @@ CONTRACT_EXPORTS: Dict[str, Dict[str, Tuple[str, str]]] = {
         "evidence_exclusions_enabled": ("callable", "evidence_exclusions_enabled() -> bool. Without it: False."),
         "title_spans": ("callable", "title_spans(doc, title) -> [(start, end), ...]: token spans naming the "
                                     "record's title. Without it no span is the title."),
+        "category_for": ("callable", "category_for(row) -> str: a learned category-store row's category, "
+                                     "for the attribute_row merge (nam_heads.sdk.merge). Without it the "
+                                     "rule is not applied: a session push of an attribute row is "
+                                     "not_pushed, and the store writes as before."),
         "seed": _SEED,
         "axis_encoder": _AXIS,
     },

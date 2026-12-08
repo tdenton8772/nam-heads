@@ -40,6 +40,11 @@ IMPL_META = {
         "comparator": "comparators:get_comparator",
         "open_store": "storage.couchbase_kv_store:CouchbaseKVEntityStore",
     },
+    # The session store this head keeps (see the attribute head): an entity doc is a plain set, an alias
+    # is written only if absent (its KV store module). Other prefixes are lww.
+    "stores": [{"name": "index", "scope": "slot",
+                "families": [{"prefix": "ent::", "merge": "lww"},
+                             {"prefix": "surf::", "merge": "first_writer"}]}],
 }
 
 logger = logging.getLogger(__name__)

@@ -75,6 +75,10 @@ IMPL_META = {
         "seed": "exports:seed",
         "axis_encoder": "exports:axis_encoder",
     },
+    # The session store this head keeps (see the attribute head): vote sets merge by union, as its
+    # concurrent writers already do (storage/merge.py); a plain value is last-writer-wins there too.
+    "stores": [{"name": "lexicon", "scope": "slot",
+                "families": [{"prefix": "ctx::", "merge": "vote_set"}]}],
 }
 
 logger = logging.getLogger(__name__)

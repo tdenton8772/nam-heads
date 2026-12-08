@@ -61,13 +61,24 @@ class StoreSpec:
     families: Tuple[Family, ...] = (Family("", "lww"),)
     miss_ttl_s: float = 0.0
 
-    def merge_for(self, key: str) -> M.Merge:
-        """The merge of the longest family prefix ``key`` starts with."""
+    def rule_for(self, key: str) -> str:
+        """The merge name of the longest family prefix ``key`` starts with ("lww" when none)."""
         best = None
         for f in self.families:
             if key.startswith(f.prefix) and (best is None or len(f.prefix) > len(best.prefix)):
                 best = f
-        return M.get(best.merge if best else "lww")
+        return best.merge if best else "lww"
+
+    def merge_for(self, key: str, exports: Optional[Dict[str, Any]] = None) -> M.Merge:
+        """The merge of the longest family prefix ``key`` starts with. A rule parameterized by an
+        implementation export is bound from ``exports``; without it, KeyError."""
+        name = self.rule_for(key)
+        need = M.needs(name)
+        if need is None:
+            return M.get(name)
+        if not exports or exports.get(need) is None:
+            raise KeyError(f"merge {name!r} needs the export {need!r}")
+        return M.bind(name, exports[need])
 
 
 def parse_specs(raw: Any) -> List[StoreSpec]:
@@ -97,8 +108,9 @@ def parse_specs(raw: Any) -> List[StoreSpec]:
         for f in fams:
             if not isinstance(f, dict) or not isinstance(f.get("prefix", ""), str):
                 raise StoreSpecError(f"{where}: each family is {{prefix, merge}}")
-            if f.get("merge", "lww") not in M.MERGES:
-                raise StoreSpecError(f"{where}: unknown merge {f.get('merge')!r}; known {sorted(M.MERGES)}")
+            if not M.known(f.get("merge", "lww")):
+                raise StoreSpecError(f"{where}: unknown merge {f.get('merge')!r}; "
+                                     f"known {sorted(set(M.MERGES) | set(M.PARAMETERIZED))}")
             p = f.get("prefix", "")
             if p in prefixes:
                 raise StoreSpecError(f"{where}: family prefix {p!r} declared twice")
@@ -153,8 +165,10 @@ class MemoryStore(HeadStore):
     two implementations of a slot share a slot-scoped store."""
 
     def __init__(self, spec: StoreSpec, writable: bool = True,
-                 shared: Optional[Dict[str, bytes]] = None):
+                 shared: Optional[Dict[str, bytes]] = None, exports: Optional[Dict[str, Any]] = None):
+        """``exports``: the implementation exports a parameterized merge needs (``merge.bind``)."""
         self.spec = spec
+        self.exports = exports
         self.writable = writable
         self._data: Dict[str, bytes] = shared if shared is not None else {}
         self._lock = threading.Lock()
@@ -172,7 +186,11 @@ class MemoryStore(HeadStore):
             for k, v in items:
                 if not isinstance(v, (bytes, bytearray)):
                     raise TypeError(f"store values are bytes, got {type(v).__name__}")
-                self._data[k] = self.spec.merge_for(k)(self._data.get(k), bytes(v))
+                try:
+                    merge = self.spec.merge_for(k, self.exports)
+                except KeyError:          # a rule whose export is not bound: the plain write, never a guess
+                    merge = M.lww
+                self._data[k] = merge(self._data.get(k), bytes(v))
 
     def delete(self, key: str) -> None:
         if not self.writable:
