@@ -63,11 +63,15 @@ Without NAM, the tests that need NAM, or the model files, skip:
   `NAM_GAIUS_CACHE_DIR` to keep the class bank between runs.
 - **NAM as the host.** Heads never parse: the host passes its parse in
   `context["spacy_doc"]`. The default heads (`nlp.rule` and the entity,
-  attribute, affordance and context defaults) also use NAM's session-store
-  clients and node cache, and NAM's method library `nam_core` (record parsing,
-  the sentence sketch, the axis encoder), which is not public; their packages
-  import only inside NAM, and their tests skip without it. With NAM checked out
-  next to this repo, everything runs: `NAM_SRC=../nam-0.0.1/nam pytest`.
+  attribute, affordance and context defaults) keep their state through the
+  host's session store (`host.session_kv()`; a host registers it with
+  `set_session_kv_factory`, and without one the "kv" store backend is refused),
+  and use the method library `nam_core` (record parsing, the sentence sketch,
+  the axis encoder, the stores' caches), which is not public. Their packages
+  import where `nam_core` is installed; their tests skip without it. A node
+  cache in front of the session store (`NAM_<SLOT>_LMDB_PATH`) is NAM's. With
+  NAM checked out next to this repo, everything runs:
+  `NAM_SRC=../nam-0.0.1/nam pytest`.
 
 ## Plugin packages
 

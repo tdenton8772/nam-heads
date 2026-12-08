@@ -42,7 +42,7 @@ def create_context_store(
     if seed:
         # Deferred (retried in the background) instead of fatal when the
         # process opts in with NAM_SEED_DEFER_ON_ERROR=1 (nam-query).
-        from src.storage.deferred_seed import run_seed
+        from nam_core.storage.deferred_seed import run_seed
         run_seed("context-store", lambda: _seed_store(store))
 
     return store
@@ -51,16 +51,9 @@ def create_context_store(
 def _make_store(backend: str, path: Optional[str], kv_on_cache_miss: bool = True) -> ContextStore:
     if backend in ("kv", "couchbase_kv", "couchbase"):
         from .couchbase_kv_store import CouchbaseKVContextStore
-        from src.storage.backends.kv_registry import KVRegistry, kv_kwargs_from_env
+        from nam_heads.sdk import host
         import os
-        kv = KVRegistry.get_or_create(
-            "ingest-session",
-            pool_workers=int(os.getenv("NAM_KV_POOL_INGEST_SESSION_WORKERS", "4")),
-            **kv_kwargs_from_env(
-                os.getenv("NAM_SESSION_BUCKET", "session"),
-                vbuckets=int(os.getenv("NAM_SESSION_VBUCKETS", "256")),
-            ),
-        )
+        kv = host.session_kv()
         # Optional L2 LMDB cache (shared memory, same pattern as attribute/affordance)
         lmdb_cache = None
         lmdb_path = os.getenv("NAM_CONTEXT_LMDB_PATH", "")

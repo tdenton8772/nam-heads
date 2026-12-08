@@ -132,3 +132,18 @@ def test_conforming_head_has_no_problems(no_host):
 def test_contract_violations_are_reported(no_host, attrs, why):
     problems = _problems(**attrs)
     assert problems and any(why in p for p in problems), problems
+
+
+def test_session_kv_is_the_registered_hosts_and_has_no_fallback():
+    from nam_heads.sdk import host
+    prev = host._session_kv_factory
+    try:
+        host.set_session_kv_factory(None)
+        assert not host.has_session_kv()
+        with pytest.raises(host.HostUnavailable):
+            host.session_kv()
+        client = object()
+        host.set_session_kv_factory(lambda: client)
+        assert host.has_session_kv() and host.session_kv() is client
+    finally:
+        host.set_session_kv_factory(prev)

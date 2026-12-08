@@ -16,16 +16,9 @@ def create_entity_store(
     try:
         if backend in ("kv", "couchbase_kv", "couchbase"):
             from .couchbase_kv_store import CouchbaseKVEntityStore
-            from src.storage.backends.kv_registry import KVRegistry, kv_kwargs_from_env
+            from nam_heads.sdk import host
             import os
-            kv = KVRegistry.get_or_create(
-                "ingest-session",
-                pool_workers=int(os.getenv("NAM_KV_POOL_INGEST_SESSION_WORKERS", "4")),
-                **kv_kwargs_from_env(
-                    os.getenv("NAM_SESSION_BUCKET", "session"),
-                    vbuckets=int(os.getenv("NAM_SESSION_VBUCKETS", "256")),
-                ),
-            )
+            kv = host.session_kv()
             lmdb_cache = None
             lmdb_path = os.getenv("NAM_ENTITY_LMDB_PATH", "")
             if lmdb_path:

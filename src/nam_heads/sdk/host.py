@@ -19,6 +19,12 @@ by importing NAM, so the package installs and tests on its own:
   identity of that implementation. NAM registers its head-slot selection; the
   fallback reads the installed ``nam.heads`` entry points (``nlp.rule`` for the
   parser slot, ``<slot>.default`` for every other slot).
+- ``session_kv()``: the host's client for the session bucket, which the default
+  heads' production stores (``impls/*/default/storage``, backend "kv") keep
+  their state in. NAM registers its data-service client; nam-lite registers its
+  local store. Without a host it raises ``HostUnavailable``: a store that
+  silently lived in process memory would lose every write, so there is no
+  fallback here (a factory's own ``memory`` backend is the explicit choice).
 - ``open_store(spec, slot, impl, mode)``: a head store handle
   (``nam_heads.sdk.store``). The host's backs it with its session bucket and
   node caches; the fallback is an in-memory store, shared by scope within the
@@ -91,6 +97,30 @@ def ort_session_options(max_threads: Optional[int] = None):
     opts.intra_op_num_threads = n
     opts.inter_op_num_threads = 1
     return opts
+
+
+_session_kv_factory: Optional[Callable[[], Any]] = None
+
+
+def set_session_kv_factory(factory: Optional[Callable[[], Any]]) -> None:
+    """``factory()`` returns the session-bucket client. It is called on every
+    ``session_kv()``, so a host that wants one client per process returns the
+    same object each time."""
+    global _session_kv_factory
+    _session_kv_factory = factory
+
+
+def has_session_kv() -> bool:
+    return _session_kv_factory is not None
+
+
+def session_kv():
+    """The session-bucket client the host registered (``set_session_kv_factory``)."""
+    if _session_kv_factory is None:
+        raise HostUnavailable(
+            "no session store registered: run inside a host, or call "
+            "nam_heads.sdk.host.set_session_kv_factory(...) first")
+    return _session_kv_factory()
 
 
 _store_factory: Optional[Callable[..., Any]] = None

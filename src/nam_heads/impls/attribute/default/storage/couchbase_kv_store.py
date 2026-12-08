@@ -33,7 +33,7 @@ class CouchbaseKVCategoryStore(CategoryStore):
         # In-memory cache: kv_key -> raw_bytes or _MISS. Size-bounded
         # (storage/bounded_cache.py): clean entries LRU-evicted beyond
         # NAM_ATTRIBUTE_L1_MAX, local writes pinned until relayed.
-        from src.storage.bounded_cache import BoundedL1
+        from nam_core.storage.bounded_cache import BoundedL1
         self._cache = BoundedL1.from_env("attribute")
         self._cache_lock = threading.Lock()
         # Deferred writes: accumulated (key, payload) pairs flushed on next batch read
@@ -90,7 +90,7 @@ class CouchbaseKVCategoryStore(CategoryStore):
         if self._lmdb and self._lmdb.available:
             val = self._lmdb.get(key)
             if val is not None:
-                from src.storage.lmdb_node_cache import _MISS_SENTINEL
+                from nam_core.storage.node_cache import MISS_SENTINEL as _MISS_SENTINEL
                 result = _MISS if val == _MISS_SENTINEL else val
                 with self._cache_lock:
                     self._cache[key] = result
@@ -130,7 +130,7 @@ class CouchbaseKVCategoryStore(CategoryStore):
         Returns key -> raw bytes or _MISS, assembled as each tier answers
         (never re-read from the bounded L1, which may evict this batch's
         own entries when the batch is large)."""
-        from src.storage.lmdb_node_cache import _MISS_SENTINEL
+        from nam_core.storage.node_cache import MISS_SENTINEL as _MISS_SENTINEL
         uncached: List[str] = []
         snap: Dict[str, object] = {}
         with self._cache_lock:

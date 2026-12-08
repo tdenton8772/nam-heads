@@ -44,7 +44,7 @@ class CouchbaseKVCategoryStore(CategoryStore):
         self._kv_on_miss = kv_on_cache_miss  # If False, skip L3 KV on L2 miss
         # Size-bounded L1 (storage/bounded_cache.py): clean entries LRU-evicted
         # beyond NAM_AFFORDANCE_L1_MAX, local writes pinned until relayed.
-        from src.storage.bounded_cache import BoundedL1
+        from nam_core.storage.bounded_cache import BoundedL1
         self._cache = BoundedL1.from_env("affordance")
         # Re-entrant: the KV flush may run on its own thread (enable_async_flush)
         # and merges under this lock, as put_doc does.
@@ -254,7 +254,7 @@ class CouchbaseKVCategoryStore(CategoryStore):
         if self._lmdb and self._lmdb.available:
             val = self._lmdb.get(key)
             if val is not None:
-                from src.storage.lmdb_node_cache import _MISS_SENTINEL
+                from nam_core.storage.node_cache import MISS_SENTINEL as _MISS_SENTINEL
                 result = _MISS if val == _MISS_SENTINEL else val
                 with self._cache_lock:
                     self._cache[key] = result
@@ -309,7 +309,7 @@ class CouchbaseKVCategoryStore(CategoryStore):
 
         # L2: check LMDB for uncached keys before hitting KV
         if uncached and self._lmdb and self._lmdb.available:
-            from src.storage.lmdb_node_cache import _MISS_SENTINEL
+            from nam_core.storage.node_cache import MISS_SENTINEL as _MISS_SENTINEL
             lmdb_results = self._lmdb.batch_get(uncached)
             lmdb_hits = []
             still_uncached = []
@@ -339,7 +339,7 @@ class CouchbaseKVCategoryStore(CategoryStore):
                     snap[key] = val if val is not None else _MISS
                     # Backfill LMDB with KV results
                     if self._lmdb and self._lmdb.available:
-                        from src.storage.lmdb_node_cache import _MISS_SENTINEL
+                        from nam_core.storage.node_cache import MISS_SENTINEL as _MISS_SENTINEL
                         lmdb_val = val if val is not None else _MISS_SENTINEL
                         kv_results_for_lmdb.append((key, lmdb_val))
             if kv_results_for_lmdb and self._lmdb and not self._lmdb._readonly:

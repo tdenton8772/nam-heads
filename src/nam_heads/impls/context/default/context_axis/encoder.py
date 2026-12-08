@@ -75,7 +75,7 @@ class ParticularContextEncoder(EncoderHead):
             # head reads the sealed seed from memory (lexicon.SeedTables), so
             # per-head seeding is opt-in.
             if cfg.get("seed_store", False):
-                from src.storage.deferred_seed import run_seed
+                from nam_core.storage.deferred_seed import run_seed
                 run_seed("context-axis-store", lambda: seed_store(store))
         self.store = store
         # Decode the sealed seed now, not inside the first batch (~0.2 s).

@@ -165,7 +165,7 @@ def test_batch_lookup_kv_backfills_lmdb(store_with_lmdb, kv, lmdb_cache):
 
 def test_batch_lookup_kv_miss_backfills_lmdb_sentinel(store_with_lmdb, kv, lmdb_cache):
     """KV misses should be backfilled as MISS_SENTINEL in LMDB."""
-    from src.storage.lmdb_node_cache import _MISS_SENTINEL
+    from nam_core.storage.node_cache import MISS_SENTINEL as _MISS_SENTINEL
 
     results = store_with_lmdb.get_categories_weighted_batch([("nonexistent", None)])
     assert results[("nonexistent", None)] is None

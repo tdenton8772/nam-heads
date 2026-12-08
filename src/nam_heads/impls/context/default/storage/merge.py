@@ -112,5 +112,5 @@ def batch_cas_merge_set(kv, items: List[Tuple[str, bytes]]):
     KV round trips (affordance/storage/merge.batch_cas_merge_set with this
     module's union merge): the stored result is the same as calling
     ``cas_merge_set`` on each key. Returns {key: stored payload or None}."""
-    from src.storage.merges.counters import batch_cas_merge_set as _batch
+    from nam_core.storage.counters import batch_cas_merge_set as _batch
     return _batch(kv, items, merge=lambda _k, cur, new: merge_payloads(cur, new))

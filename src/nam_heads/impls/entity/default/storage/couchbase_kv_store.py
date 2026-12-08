@@ -279,7 +279,7 @@ class CouchbaseKVEntityStore(EntityStore):
         Raises DataServiceUnavailable-style RuntimeError when any read failed,
         because "could not read" must not be taken as "absent".
         """
-        from src.storage.backends.couchbase_kv import record_read_failures
+        from nam_core.storage.read_failures import record_read_failures
 
         if not entity_ids_by_surface:
             return set()
