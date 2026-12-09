@@ -72,6 +72,14 @@ Without NAM, the tests that need NAM, or the model files, skip:
   cache in front of the session store (`NAM_<SLOT>_LMDB_PATH`) is NAM's. With
   NAM checked out next to this repo, everything runs:
   `NAM_SRC=../nam-0.0.1/nam pytest`.
+- **A head's files.** A head opens its data and model files through
+  `host.head_file(path)`, never by its package path alone. A host that keeps the
+  heads' files apart from their code (`host.set_models_root(dir)`) serves
+  `<dir>/<slot>.<name>@<version>/<the same relative path>` when that directory
+  is complete (it holds `model.json`); otherwise the path is the package's own.
+  A head's files are its package less code, docs and tests
+  (`nam_heads.sdk.package.head_data_files`). A new head should do the same: a
+  copy of its code alone, with its files served, must give the same output.
 
 ## Plugin packages
 

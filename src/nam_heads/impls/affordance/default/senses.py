@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from nam_core.axis_encoder import NULL_CODE, NULL_VALUE, AxisEncoder
+from nam_heads.sdk.host import head_file
 
 FRAME_WORDS = frozenset(
     "up down out off in on over away back about around through into onto upon across along by for from "
@@ -130,7 +131,7 @@ _LOCK = threading.Lock()
 
 
 def seed_path() -> Path:
-    return Path(os.getenv("NAM_AFFORDANCE_SENSE_SEED", "") or SEED_PATH)
+    return Path(os.getenv("NAM_AFFORDANCE_SENSE_SEED", "") or head_file(SEED_PATH))
 
 
 def table() -> SenseTable:

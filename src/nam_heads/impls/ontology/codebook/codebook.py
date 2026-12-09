@@ -36,6 +36,7 @@ import numpy as np
 from nam_heads.ontology.registry import get_registry
 
 from . import features
+from nam_heads.sdk.host import head_file
 
 UNCLASSIFIED = "BFO:0000001"
 ARTIFACT_DIR = Path(__file__).parent / "artifacts"
@@ -68,7 +69,7 @@ def parser_fingerprint() -> str:
 
     nlp = host_parser()
     h = hashlib.sha256(features.FEATURE_SPEC.encode())
-    for text in json.loads(PROBE_PATH.read_text())["texts"]:
+    for text in json.loads(head_file(PROBE_PATH).read_text())["texts"]:
         doc = nlp.parse(text)
         for sp in doc.sents:
             h.update(repr(features.span_cues(list(sp), sp.ents)).encode())
@@ -122,6 +123,7 @@ class Codebook:
     @classmethod
     def load(cls, directory: Path = ARTIFACT_DIR, stem: str = ARTIFACT_STEM,
              check_parser: bool = True) -> "Codebook":
+        directory = head_file(directory)
         meta_path = Path(directory) / f"{stem}.json"
         arr_path = Path(directory) / f"{stem}.npz"
         if not meta_path.is_file() or not arr_path.is_file():

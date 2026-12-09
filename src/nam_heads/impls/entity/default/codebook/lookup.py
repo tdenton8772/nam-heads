@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Optional
 
 import numpy as np
+from nam_heads.sdk.host import head_file
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +36,7 @@ class EntityCodebook:
     """
 
     def __init__(self, path: Optional[str] = None):
-        p = Path(path) if path else _CODEBOOK_PATH
+        p = Path(path) if path else head_file(_CODEBOOK_PATH)
         data = np.load(str(p), allow_pickle=True)
         self.centroids = data["centroids"].astype(np.float32)
         self.cluster_labels = list(data["cluster_labels"])

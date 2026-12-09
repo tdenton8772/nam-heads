@@ -60,6 +60,47 @@ def relocated_head(slot: str, tmp_path: Path, monkeypatch) -> Iterator[Any]:
         purge(package)
 
 
+def code_only_head(slot: str, tmp_path: Path, monkeypatch, name: str = "default",
+                   module: str = "head") -> Iterator[Any]:
+    """Generator for a fixture: ``impls/<slot>/<name>/`` as a binary carries it -- its Python code only,
+    copied and imported under another name -- with its other files published under a models root
+    (``<tmp>/models/<slot>.<name>@<version>/``, model.json last) that the host serves them from
+    (``host.set_models_root``). Every file the head reads must come through ``host.head_file``: a direct
+    read of its package finds nothing there. Yields the copy's ``module``."""
+    import json
+    from nam_heads.sdk import host
+    from nam_heads.sdk.package import head_data_files
+
+    src = IMPLS_DIR / slot / name
+    package = f"codeonly_{slot}_{name}"
+    root = tmp_path / "pkgs"
+    dest = root / package
+
+    def keep_code(d, names):
+        return [n for n in names if n in ("tests", "__pycache__")
+                or ((Path(d) / n).is_file() and not n.endswith(".py"))]
+    shutil.copytree(src, dest, ignore=keep_code)
+    meta = read_module_literal(src / "head.py", ("IMPL_META",))["IMPL_META"]
+    models = tmp_path / "models"
+    out = models / f"{meta['slot']}.{meta['name']}@{meta['version']}"
+    files = {}
+    for rel, p in head_data_files(src):
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(p, out / rel)
+        files[rel] = rel
+    (out / host.MODEL_JSON).write_text(json.dumps({"files": files}))
+    purge(package)
+    monkeypatch.setattr(host, "_models_root", None)
+    host.set_models_root(models)
+    monkeypatch.syspath_prepend(str(root))
+    importlib.invalidate_caches()
+    try:
+        yield importlib.import_module(f"{package}.{module}")
+    finally:
+        purge(package)
+        host.set_models_root(None)
+
+
 def head_class(module) -> type:
     """The single EncoderHead subclass in ``module``'s namespace (the registry's rule)."""
     found = [obj for _, obj in inspect.getmembers(module, inspect.isclass)

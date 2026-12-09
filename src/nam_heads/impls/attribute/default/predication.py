@@ -48,6 +48,7 @@ import re
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from typing import Callable, Dict, List, Optional, Tuple
+from nam_heads.sdk.host import head_file
 
 COPULA_FORMS = frozenset({"is", "was", "are", "were", "be", "been", "'s"})
 # Copula-like verbs: what follows is a predicate of the subject as with "be".
@@ -1257,7 +1258,7 @@ NATIONALITY_SUFFIXES = ("ian", "ean", "ese", "ish", "ic")
 @lru_cache(maxsize=1)
 def person_nouns() -> frozenset:
     try:
-        with open(_PERSON_NOUNS_PATH) as f:
+        with open(head_file(_PERSON_NOUNS_PATH)) as f:
             return frozenset(line.strip() for line in f if line.strip())
     except OSError:
         return frozenset()
@@ -1271,7 +1272,7 @@ def abstract_nouns() -> frozenset:
     """The seed of the store's kind flag (kind=False): see abstract_nouns.txt.
     Extraction never reads this file; it asks the store (learning.kind_status)."""
     try:
-        with open(_ABSTRACT_NOUNS_PATH) as f:
+        with open(head_file(_ABSTRACT_NOUNS_PATH)) as f:
             return frozenset(w for w in (line.strip() for line in f) if w and not w.startswith("#"))
     except OSError:
         return frozenset()

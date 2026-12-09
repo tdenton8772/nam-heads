@@ -67,6 +67,7 @@ import threading
 import unicodedata
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from nam_heads.sdk.host import head_file
 
 logger = logging.getLogger(__name__)
 
@@ -157,7 +158,7 @@ def _load_seed():
         with _seed_lock:
             if _seed is None:
                 import numpy as np
-                arr = np.load(ARTIFACT, mmap_mode="r")
+                arr = np.load(head_file(ARTIFACT), mmap_mode="r")
                 if arr.dtype != np.uint64 or arr.ndim != 1:
                     raise ValueError(f"{ARTIFACT.name}: expected a 1-d uint64 array, got {arr.dtype} {arr.shape}")
                 _seed = arr
@@ -166,7 +167,7 @@ def _load_seed():
 
 def seed_meta() -> dict:
     """Provenance of the seed (dump, its sha256, the title rule, count)."""
-    return json.loads(MANIFEST.read_text())
+    return json.loads(head_file(MANIFEST).read_text())
 
 
 def in_seed(text: str) -> bool:
@@ -234,7 +235,7 @@ def free_modifiers() -> frozenset:
     """The sealed free-modifier list (scripts/build_entity_free_modifiers.py)."""
     global _free
     if _free is None:
-        data = json.loads(FREE_MODIFIERS.read_text())
+        data = json.loads(head_file(FREE_MODIFIERS).read_text())
         if data.get("version") != 1:
             raise ValueError(f"{FREE_MODIFIERS.name}: version {data.get('version')!r}, expected 1")
         _free = frozenset(data["modifiers"])

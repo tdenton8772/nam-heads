@@ -29,11 +29,19 @@ by importing NAM, so the package installs and tests on its own:
   (``nam_heads.sdk.store``). The host's backs it with its session bucket and
   node caches; the fallback is an in-memory store, shared by scope within the
   process, writable unless ``mode`` is "query".
+- ``head_file(path)``: where a head reads one of its own files (``path``, inside its package: a lexicon, an
+  ONNX model, a directory of them). A head never opens its package files directly; it asks here. With a
+  models root set (``set_models_root``: nam-lite's ``<store>/models``, fetched from the published download)
+  and that implementation's files there, complete (``<root>/<slot>.<name>@<version>/model.json``), the
+  answer is the same relative path under that directory; otherwise ``path`` itself, so the cluster and every
+  install that carries its heads' files read them from the package as before. This is what lets a binary
+  carry the heads' code only (nam docs/design-nam-lite.md section 5).
 """
 
 import importlib
 import os
 import threading
+from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Tuple
 
 
@@ -261,3 +269,73 @@ class InstalledDefaults(ExportResolver):
         if len(classes) != 1:
             raise ExportUnavailable(f"{module} defines {len(classes)} Parser subclasses, not 1")
         return classes[0]()
+
+
+# ---- a head's own files -----------------------------------------------------------------------
+
+MODEL_JSON = "model.json"      # written last into a published or fetched model directory: it is complete
+_models_root: Optional[Path] = None
+_head_packages: Dict[Path, Optional[Tuple[Path, str]]] = {}
+_head_lock = threading.Lock()
+
+
+def set_models_root(path) -> None:
+    """The directory holding the heads' published files, one ``<slot>.<name>@<version>/`` each (None: none)."""
+    global _models_root
+    _models_root = Path(path) if path is not None else None
+
+
+def models_root() -> Optional[Path]:
+    return _models_root
+
+
+def _package_of(d: Path) -> Optional[Tuple[Path, str]]:
+    """(package directory, "<slot>.<name>@<version>") of the head package ``d`` is in, or None."""
+    with _head_lock:
+        if d in _head_packages:
+            return _head_packages[d]
+    found = None
+    for cand in (d, *d.parents):
+        head = cand / "head.py"
+        if head.is_file():
+            from .impl_meta import read_module_literal
+            try:
+                meta = read_module_literal(head, ("IMPL_META",)).get("IMPL_META") or {}
+            except Exception:  # noqa: BLE001 -- not a head package's head.py
+                meta = {}
+            if all(isinstance(meta.get(k), str) and meta.get(k) for k in ("slot", "name", "version")):
+                found = (cand, f"{meta['slot']}.{meta['name']}@{meta['version']}")
+            break
+    with _head_lock:
+        _head_packages[d] = found
+    return found
+
+
+def head_package(path) -> Optional[Tuple[Path, str]]:
+    """(package directory, implementation id) of the head package holding ``path``, or None."""
+    p = Path(path).resolve()
+    return _package_of(p if p.is_dir() else p.parent)
+
+
+def head_files_dir(impl_id: str) -> Optional[Path]:
+    """The complete published files of ``impl_id`` under the models root, or None."""
+    root = _models_root
+    if root is None:
+        return None
+    d = root / impl_id
+    return d if (d / MODEL_JSON).is_file() else None
+
+
+def head_file(path) -> Path:
+    """Where to read ``path``, a file or directory inside a head's package (module docstring)."""
+    p = Path(path)
+    if _models_root is None:
+        return p
+    hp = head_package(p)
+    if hp is None:
+        return p
+    pkg, impl_id = hp
+    d = head_files_dir(impl_id)
+    if d is None:
+        return p
+    return d.joinpath(*p.resolve().relative_to(pkg).parts)

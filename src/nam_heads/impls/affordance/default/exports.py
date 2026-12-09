@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from nam_heads.sdk.host import head_file
 
 
 def link_profile(ontology: Optional[str], conditioned: bool = True) -> Dict:
@@ -39,4 +40,4 @@ def axis_encoder():
         from .senses import SenseTableAxisEncoder, table
         return SenseTableAxisEncoder(table())
     from nam_core.axis_encoder import package_axis_encoder
-    return package_axis_encoder("affordance", Path(__file__).resolve().parent / "encoder" / "charcnn")
+    return package_axis_encoder("affordance", head_file(Path(__file__).resolve().parent / "encoder" / "charcnn"))

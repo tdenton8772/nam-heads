@@ -14,6 +14,7 @@ import logging
 import os
 from typing import Any, Dict, List, Optional
 
+from nam_heads.sdk.host import head_file
 from nam_heads.sdk.parse import (
     Entity,
     NLPService,
@@ -34,7 +35,7 @@ class RuleNLPService(NLPService):
     """
 
     def __init__(self, **config):
-        data_dir = os.path.join(os.path.dirname(__file__), "data")
+        data_dir = str(head_file(os.path.join(os.path.dirname(__file__), "data")))
 
         from .tokenizer import Tokenizer
         from .pos_tagger import POSTagger

@@ -7,6 +7,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, FrozenSet
+from nam_heads.sdk.host import head_file
 
 _DATA = Path(__file__).resolve().parent / "data"
 
@@ -14,12 +15,12 @@ _DATA = Path(__file__).resolve().parent / "data"
 @lru_cache(maxsize=1)
 def pos_dictionary() -> Dict[str, str]:
     """The tagger's dictionary: word -> most frequent POS."""
-    with open(_DATA / "pos_dictionary.json") as f:
+    with open(head_file(_DATA / "pos_dictionary.json")) as f:
         return json.load(f)
 
 
 def _gazetteer(name: str) -> FrozenSet[str]:
-    with open(_DATA / "gazetteers" / name) as f:
+    with open(head_file(_DATA / "gazetteers" / name)) as f:
         return frozenset(line.strip().lower() for line in f if line.strip())
 
 

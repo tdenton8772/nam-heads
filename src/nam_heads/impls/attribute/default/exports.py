@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import List, Tuple
+from nam_heads.sdk.host import head_file
 
 
 def seed() -> List[Tuple[str, bytes]]:
@@ -30,4 +31,4 @@ def category_for(row: dict) -> str:
 def axis_encoder():
     """This head's own encoder, from its own package (``encoder/charcnn``)."""
     from nam_core.axis_encoder import package_axis_encoder
-    return package_axis_encoder("attribute", Path(__file__).resolve().parent / "encoder" / "charcnn")
+    return package_axis_encoder("attribute", head_file(Path(__file__).resolve().parent / "encoder" / "charcnn"))

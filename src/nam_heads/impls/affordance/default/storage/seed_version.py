@@ -12,6 +12,7 @@ import hashlib
 import os
 from functools import lru_cache
 from typing import Optional
+from nam_heads.sdk.host import head_file
 
 _DATA = os.path.join(os.path.dirname(__file__), "..", "data")
 _SOURCES = ("verb_bases.json", "verb_synonyms.json", "verb_synonyms_unfolded.json",
@@ -24,7 +25,7 @@ def seed_version() -> str:
     h = hashlib.sha256()
     for name in _SOURCES:
         try:
-            with open(os.path.join(_DATA, name), "rb") as f:
+            with open(head_file(os.path.join(_DATA, name)), "rb") as f:
                 h.update(f.read())
         except OSError:
             h.update(name.encode())

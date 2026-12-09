@@ -44,6 +44,7 @@ import os
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Callable, Dict, FrozenSet, List, Optional, Tuple
+from nam_heads.sdk.host import head_file
 
 _DATA = os.path.join(os.path.dirname(__file__), "data")
 # The rule lemmatizer's exception table, carried in this head's own data (a copy of the rule parser's
@@ -180,13 +181,14 @@ def verb_bases() -> FrozenSet[str]:
     """The SEED verb list (data/verb_bases.json). At runtime it reaches the
     extractor through the affordance store's seeding path (predicate_store);
     this loader serves the seed builder and SeedLexicon."""
-    with open(os.path.join(_DATA, "verb_bases.json")) as f:
+    with open(head_file(os.path.join(_DATA, "verb_bases.json"))) as f:
         return frozenset(json.load(f))
 
 
 def _rule_exceptions_path() -> Optional[str]:
     """This head's copy of the rule parser's lemma_exceptions.json (None when it is missing)."""
-    return _RULE_EXC_FILE if os.path.isfile(_RULE_EXC_FILE) else None
+    path = str(head_file(_RULE_EXC_FILE))
+    return path if os.path.isfile(path) else None
 
 
 @lru_cache(maxsize=1)
@@ -234,7 +236,7 @@ def seed_unfolded() -> FrozenSet[str]:
     themselves (data/verb_synonyms_unfolded.json, build_synonyms.py). The
     store seeds an identity synonym doc for each, replacing the old fold."""
     try:
-        with open(os.path.join(_DATA, "verb_synonyms_unfolded.json")) as f:
+        with open(head_file(os.path.join(_DATA, "verb_synonyms_unfolded.json"))) as f:
             return frozenset(json.load(f)) - frozenset(seed_synonyms())
     except OSError:
         return frozenset()

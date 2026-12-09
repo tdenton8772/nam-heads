@@ -73,6 +73,12 @@ def _source_files(src: Path) -> List[Tuple[str, Path]]:
     return out
 
 
+def head_data_files(src: Path) -> List[Tuple[str, Path]]:
+    """A head package's own files other than its code and its docs (.py, .md): what a host serves from a models directory
+    (``nam_heads.sdk.host.head_file``; nam docs/design-nam-lite.md section 5). Paths relative to ``src``."""
+    return [(rel, p) for rel, p in _source_files(Path(src)) if p.suffix not in (".py", ".md")]
+
+
 def meta_problems(meta: Any, head: Path) -> List[str]:
     """Everything that keeps ``meta`` (head.py's IMPL_META) from being packed."""
     if not isinstance(meta, dict):

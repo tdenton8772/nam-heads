@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import FrozenSet, Optional
 
 from .normalization import EntityCandidate
+from nam_heads.sdk.host import head_file
 
 ARTIFACT = Path(__file__).parent / "codebook" / "generic_nouns_v1.json"
 VERSION = 1
@@ -38,7 +39,7 @@ _meta: dict = {}
 def _load() -> FrozenSet[str]:
     global _nouns, _meta
     if _nouns is None:
-        data = json.loads(ARTIFACT.read_text())
+        data = json.loads(head_file(ARTIFACT).read_text())
         if data.get("version") != VERSION:
             raise ValueError(f"{ARTIFACT.name}: version {data.get('version')!r}, expected {VERSION}")
         _meta = {k: v for k, v in data.items() if k != "nouns"}

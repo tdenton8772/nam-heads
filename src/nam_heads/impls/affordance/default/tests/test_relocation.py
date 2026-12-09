@@ -10,6 +10,7 @@ from nam_heads.sdk.impl_meta import learner_problems
 from nam_heads.sdk.learner import load_learner_class, parse_learner
 
 from nam_heads.impls._testing.relocation import (
+    code_only_head,
     addresses, assert_located_inside, head_dir, check_impl_meta, head_class, package_name,
     relocated_head,
 )
@@ -101,3 +102,49 @@ def test_impl_meta_reads_statically():
     assert meta["resources"] == {"cpu": 1.0, "memory_mb": 1024, "workers": 1}
     assert meta["learner"] == LEARNER
     assert learner_problems(meta, head_dir(SLOT) / "head.py") == []
+
+
+# ---- the head's files from a models directory (nam docs/design-nam-lite.md section 5) ---------------
+
+@pytest.fixture
+def code_only(tmp_path, monkeypatch):
+    monkeypatch.delenv("NAM_AFFORDANCE_SENSE_SEED", raising=False)
+    yield from code_only_head(SLOT, tmp_path, monkeypatch)
+
+
+def test_code_only_head_with_its_files_in_a_models_dir_encodes_byte_identically(code_only, nlp):
+    """The head as a binary carries it: its code, its files served by the host from a models directory.
+    Every read goes through host.head_file (the copy holds no data files), and the output is the same."""
+    from nam_heads.impls.affordance.default.head import AffordanceEncoder
+
+    from nam_heads.sdk import host
+    root = host.models_root()
+    host.set_models_root(None)
+    want = _run(AffordanceEncoder, nlp)
+    host.set_models_root(root)
+    got = _run(head_class(code_only), nlp)
+    assert got == want and any(got)
+
+
+def test_code_only_axis_encoder_reads_its_model_from_the_models_dir(code_only):
+    import importlib
+    from nam_heads.impls.affordance.default import exports as here
+    there = importlib.import_module(code_only.__name__.rsplit(".", 1)[0] + ".exports")
+    values = ["run", "build", "red", "Paris", "glimfraz", "acquire"]
+    a, b = here.axis_encoder(), there.axis_encoder()
+    assert b.encode_values(values) == a.encode_values(values)
+    assert [b.nearest_coarse_codes(c) for c in range(8)] == [a.nearest_coarse_codes(c) for c in range(8)]
+
+
+def test_without_the_models_dir_the_code_only_head_does_not_encode_the_same(code_only, nlp):
+    """The counter-check: the copy holds no data files, so with no models root it fails or encodes
+    differently -- the identical output above came from the served files."""
+    from nam_heads.impls.affordance.default.head import AffordanceEncoder
+    from nam_heads.sdk import host
+    host.set_models_root(None)
+    want = _run(AffordanceEncoder, nlp)
+    try:
+        got = _run(head_class(code_only), nlp)
+    except Exception:  # noqa: BLE001 -- a file it needs is not there
+        return
+    assert got != want

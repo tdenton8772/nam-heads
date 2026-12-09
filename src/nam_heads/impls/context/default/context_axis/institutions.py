@@ -24,6 +24,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
+from nam_heads.sdk.host import head_file
 
 _ORGS = Path(__file__).parent / "data" / "gazetteers" / "organizations.txt"
 
@@ -81,7 +82,7 @@ def org_gazetteer() -> dict:
     rule backend's list. Extraction reads organizations from the store."""
     out = {}
     try:
-        lines = [l.strip() for l in _ORGS.read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in head_file(_ORGS).read_text().splitlines() if l.strip()]
     except OSError:
         return out
     for name in lines:
