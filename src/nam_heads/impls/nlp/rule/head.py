@@ -7,7 +7,7 @@ from nam_heads.sdk.parser import Parser
 IMPL_META = {
     "slot": "nlp",
     "name": "rule",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "contract": "parser-v1",
     "description": "NAM's rule-based parser: tokenizer, POS tagger, lemmatizer, NER and dependency parser",
     # The parse every head reads; a different parser writes a different parse.

@@ -68,7 +68,7 @@ from . import tbox as T
 
 logger = logging.getLogger(__name__)
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 UNCLASSIFIED = "BFO:0000001"
 ENV_MODEL_DIR = "NAM_GAIUS_REF_MODEL_DIR"
 DEFAULT_MODEL_DIR = "/app/colbert-zero-ref-onnx"

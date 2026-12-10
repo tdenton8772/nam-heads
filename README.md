@@ -89,7 +89,7 @@ file, its `IMPL_META` as data, and its own dependencies as wheels.
 ```bash
 nam-heads pack src/nam_heads/impls/affordance/default -o build/    # one implementation
 nam-heads pack-all -o build/                                        # every implementation here
-nam-heads verify build/affordance.default-1.0.2.nhp
+nam-heads verify build/affordance.default-1.0.3.nhp
 ```
 
 A head's version is the one its `IMPL_META` declares; NAM's head-slot manifest
@@ -97,6 +97,16 @@ names the exact version each slot runs. A package is installed into a running
 cluster with `POST /v1/admin/plugins` (the raw archive), and runs once a slot
 selects it. A new version that writes the same `output` swaps in without
 re-ingesting; a different `output` needs re-ingestion.
+
+A version names one code. `versions.lock.json` records each implementation
+version's content digest (what `pack` puts under `pkg/`), and the tests fail
+when a head's files change while its version stays the same. To change a head,
+bump its `IMPL_META` version, then record it:
+
+```bash
+nam-heads lock            # adds new versions; never rewrites a recorded one
+nam-heads lock --check    # exit 1 if a version's code changed
+```
 
 ## Exports
 

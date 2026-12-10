@@ -53,7 +53,7 @@ logger = logging.getLogger(__name__)
 IMPL_META = {
     "slot": "ontology",
     "name": "codebook",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "contract": "ontology-v1",
     "output": "bfo-cco-2.2",
     "resources": {"cpu": 2.0, "memory_mb": 2048, "workers": 1},

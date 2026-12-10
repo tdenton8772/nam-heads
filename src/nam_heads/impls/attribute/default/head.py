@@ -50,7 +50,7 @@ from nam_core.record_parse import with_parse
 IMPL_META = {
     "slot": "attribute",
     "name": "default",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "contract": "attribute-v1",
     "description": "Attribute axis: the qualities the text predicates of its entities (adjectives "
                    "and adjectival phrases), as store-normalized attribute values.",

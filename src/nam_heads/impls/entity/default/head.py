@@ -27,7 +27,7 @@ from nam_heads.sdk import host as _host
 IMPL_META = {
     "slot": "entity",
     "name": "default",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "contract": "entity-v1",
     "description": "Entity resolution: the record's name mentions as deterministic entity ids "
                    "(a hash of the normalized mention), with store-backed aliases.",

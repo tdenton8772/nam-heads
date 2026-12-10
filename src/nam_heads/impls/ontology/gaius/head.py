@@ -58,7 +58,7 @@ logger = logging.getLogger(__name__)
 ARTIFACT_DIR = Path(__file__).parent / "artifacts"
 CALIBRATION_PATH = ARTIFACT_DIR / "calibration.json"
 CALIBRATION_SCHEMA = "nam-gaius-calibration/1"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 # Probe scores must reproduce within this (fp32 across CPUs differs ~1e-6).
 PROBE_TOLERANCE = 2e-3
 

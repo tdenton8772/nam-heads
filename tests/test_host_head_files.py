@@ -29,14 +29,14 @@ def _publish(root, impl_id, names=("data/sense_seed.json",)):
 
 def test_without_a_models_root_a_head_reads_its_package(root):
     assert host.head_file(SEED) == SEED
-    assert host.head_package(SEED) == (IMPLS / "affordance" / "default", "affordance.default@1.0.2")
-    assert host.head_package(IMPLS / "nlp" / "rule" / "data")[1] == "nlp.rule@1.0.2"
+    assert host.head_package(SEED) == (IMPLS / "affordance" / "default", "affordance.default@1.0.3")
+    assert host.head_package(IMPLS / "nlp" / "rule" / "data")[1] == "nlp.rule@1.0.3"
 
 
 def test_a_published_implementation_s_files_come_from_the_models_root(root):
     host.set_models_root(root)
     assert host.head_file(SEED) == SEED                                  # not fetched: the package
-    d = _publish(root, "affordance.default@1.0.2")
+    d = _publish(root, "affordance.default@1.0.3")
     assert host.head_file(SEED) == d / "data" / "sense_seed.json"
     assert host.head_file(ENCODER) == d / "encoder" / "charcnn"          # a directory too
     assert host.head_file(str(SEED)) == d / "data" / "sense_seed.json"
@@ -46,7 +46,7 @@ def test_an_incomplete_directory_and_another_version_are_not_used(root):
     host.set_models_root(root)
     d = _publish(root, "affordance.default@1.0.1")                       # another version
     assert host.head_file(SEED) == SEED
-    (root / "affordance.default@1.0.2" / "data").mkdir(parents=True)     # no model.json: not complete
+    (root / "affordance.default@1.0.3" / "data").mkdir(parents=True)     # no model.json: not complete
     assert host.head_file(SEED) == SEED
     assert d.exists()
 

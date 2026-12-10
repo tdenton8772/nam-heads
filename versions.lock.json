@@ -1,0 +1,22 @@
+{
+ "about": "Each implementation version's content digest (nam_heads.sdk.package.content_digest), append-only: a version names one code. tests/test_version_lock.py checks it.",
+ "versions": {
+  "affordance.default@1.0.2": "351e36d0db8202737c1b2c39c41cecae261cf369048019ea7b55f4786b137f0e",
+  "affordance.default@1.0.3": "361619c53be3198d4968ec136042f9bc0e903f806b74f607412c6dadd3ef5c23",
+  "attribute.default@1.0.2": "c626c2f6bb7539cb8c02c900f06bd1fc8234d9d5e7a3c410dc494e036c3b9fe2",
+  "attribute.default@1.0.3": "2cf296fb7575ea23ef454fbb9c5e375a4e8c5b2c4def9f57b863f849a057e1b5",
+  "context.default@1.0.2": "e7d084166a8f6ce1ea51a722af59ede63c571b2d0623a9a52ba9100e45a13f50",
+  "context.default@1.0.3": "0c1894a20eebec9fb6c2552437c48f9528e1413756157cd5806efe349f3071b3",
+  "entity.default@1.0.2": "8da676523d9643e2d56f949fe57cba70f49a7ffb27da4c0e514d96132be575e1",
+  "entity.default@1.0.3": "9dd301ea62ba2b87fdd41d9de0259983a7d720da6e415d239ec14ced0b440af1",
+  "nlp.rule@1.0.2": "966e9bbd588e972117f3ac6bfceeb76427cb4d1948da12a4fbe2c825e955ddc3",
+  "nlp.rule@1.0.3": "f9b0443a7f1d04c12e1750244ff4af587233c8976ea621350065a82f81fc59b0",
+  "ontology.abstain@1.0.0": "b3393c4b3a3b65dda16305f936530923501acab42063245be08c3897273247d5",
+  "ontology.codebook@1.0.1": "d9aef22db0a1cd2c38024e40facf4a34e9c52d379b2bd5de9fb2b01b01b076ac",
+  "ontology.codebook@1.0.2": "fc95c4e05abf0173e87490919767b40cd0347581946b37fda25aebde6a4e62c0",
+  "ontology.gaius@1.0.0": "181eaef50d2e482ff518f3e071c6f4603f4cff6880bb233ce43eec78fa3f3abf",
+  "ontology.gaius@1.0.1": "a0af4159b6a8aeeaa47dba8c87199eaccc691713717eb48ecaded2283877edea",
+  "ontology.gaius_ref@1.0.0": "3de32ea94cf86527096ef80648fc0f45e6dc941166754548072493a003a2ca52",
+  "ontology.gaius_ref@1.0.1": "9c03941d892ee3c295982885f3771787939b530a12534109a5d80b58d4527dc2"
+ }
+}

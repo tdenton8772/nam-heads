@@ -219,6 +219,61 @@ def implementations(root: Optional[Path] = None) -> List[Path]:
     return sorted(h.parent for h in root.glob("*/*/head.py") if not h.parent.name.startswith("_"))
 
 
+LOCK = "versions.lock.json"        # in the repository root, beside pyproject.toml; never packed
+
+
+def content_digest(src) -> str:
+    """The digest of what ``pack`` puts under ``pkg/`` for ``src``: its files' paths and sha256, wheels
+    aside. Two packs of one implementation version must have the same one."""
+    files = {rel: sha256_file(p) for rel, p in _source_files(Path(src).resolve())}
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+
+def current_versions(root: Optional[Path] = None) -> Dict[str, str]:
+    """``{"slot.name@version": content digest}`` of every implementation under ``root``."""
+    out = {}
+    for d in implementations(root):
+        meta = read_module_literal(d / "head.py", ("IMPL_META",)).get("IMPL_META")
+        if not isinstance(meta, dict):
+            raise PackageError(f"{d}: head.py has no literal IMPL_META dict")
+        out[plugin_id(meta)] = content_digest(d)
+    return out
+
+
+def read_lock(path) -> Dict[str, str]:
+    p = Path(path)
+    return json.loads(p.read_text(encoding="utf-8"))["versions"] if p.is_file() else {}
+
+
+def lock_problems(lock: Dict[str, str], current: Dict[str, str]) -> List[str]:
+    """Why ``current`` breaks ``lock``: an implementation version whose code is not what that version
+    was (a version, once given out, names one code), or one the lock does not hold yet."""
+    out = []
+    for pid, digest in sorted(current.items()):
+        if pid not in lock:
+            out.append(f"{pid}: not in {LOCK}; add it with `nam-heads lock`")
+        elif lock[pid] != digest:
+            out.append(f"{pid}: its code changed but its version did not; bump IMPL_META version, then "
+                       f"`nam-heads lock`")
+    return out
+
+
+def update_lock(path, current: Dict[str, str]) -> List[str]:
+    """Add ``current``'s new implementation versions to the lock at ``path``; returns those added.
+    Raises if one it holds changed: a recorded version is never rewritten."""
+    lock = read_lock(path)
+    changed = [pid for pid, d in current.items() if pid in lock and lock[pid] != d]
+    if changed:
+        raise PackageError("; ".join(lock_problems(lock, {pid: current[pid] for pid in changed})))
+    added = sorted(pid for pid in current if pid not in lock)
+    lock.update({pid: current[pid] for pid in added})
+    doc = {"about": "Each implementation version's content digest (nam_heads.sdk.package.content_digest), "
+                    "append-only: a version names one code. tests/test_version_lock.py checks it.",
+           "versions": dict(sorted(lock.items()))}
+    Path(path).write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    return added
+
+
 def pack_all(out_dir, root: Optional[Path] = None) -> List[Path]:
     """Pack every implementation under ``root`` into ``out_dir``; returns the archives."""
     return [pack(d, out_dir) for d in implementations(root)]
@@ -234,6 +289,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--wheel-dir")
     pa = sub.add_parser("pack-all", help="build a package of every implementation in this repo (impls/)")
     pa.add_argument("-o", "--out-dir", default=".")
+    lk = sub.add_parser("lock", help=f"add this repo's new implementation versions to {LOCK} (never rewrites one)")
+    lk.add_argument("--check", action="store_true", help="only check: exit 1 if a version's code changed")
     for name in ("verify", "info"):
         q = sub.add_parser(name)
         q.add_argument("archive")
@@ -246,6 +303,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             for out in pack_all(a.out_dir):
                 m = read_manifest(out)
                 print(f"{m['id']:32s} {out.stat().st_size / 1e6:7.1f} MB  sha256={sha256_file(out)[:16]}  {out}")
+        elif a.cmd == "lock":
+            path = Path(__file__).resolve().parents[3] / LOCK
+            current = current_versions()
+            if a.check:
+                probs = lock_problems(read_lock(path), current)
+                for pr in probs:
+                    print(pr, file=sys.stderr)
+                return 1 if probs else 0
+            for pid in update_lock(path, current):
+                print(f"added {pid}")
         elif a.cmd == "verify":
             m = verify(a.archive)
             print(f"ok {m['id']}  files={len(m['files'])}  sha256={sha256_file(Path(a.archive))}")

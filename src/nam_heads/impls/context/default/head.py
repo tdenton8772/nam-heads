@@ -60,7 +60,7 @@ from nam_core.record_parse import with_parse
 IMPL_META = {
     "slot": "context",
     "name": "default",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "contract": "context-v1",
     "description": "Context axis: the circumstances a record applies under (time, place, "
                    "institution, field) from its particular evidence, or the legacy NER extraction.",

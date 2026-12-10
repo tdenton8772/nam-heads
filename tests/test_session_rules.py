@@ -180,7 +180,7 @@ def test_the_default_heads_declare_their_session_rules():
         if impl.name == "default" and impl.slot in ("entity", "attribute", "context"):
             meta, probs = read_impl_meta(impl.head)
             assert not probs, probs
-            assert meta["version"] == "1.0.2"                       # no stored byte changes: no bump
+            assert meta["version"] == "1.0.3"
             specs[impl.slot] = parse_specs(meta["stores"])[0]
     assert specs["entity"].name == "index" and specs["entity"].rule_for("ent::e1") == "lww"
     assert specs["entity"].rule_for("surf::paris") == "first_writer"

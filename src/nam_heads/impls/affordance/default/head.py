@@ -51,7 +51,7 @@ from nam_heads.sdk.learner import parked_result
 IMPL_META = {
     "slot": "affordance",
     "name": "default",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "contract": "affordance-v1",
     "description": "Affordance axis: the predicates the text links its entities to, as canonical "
                    "verb values (synonym fold, or the verb sense table), with a learner part for "
