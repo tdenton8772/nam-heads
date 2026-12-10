@@ -156,7 +156,7 @@ def main(argv=None) -> int:
         doc["certification"] = certify(bfo, cco)
         if doc["certification"]["unsatisfiable"]:
             raise SystemExit(f"unsatisfiable classes: {doc['certification']['unsatisfiable']}")
-    Path(a.out).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    Path(a.out).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {a.out}: {len(doc['classes'])} classes, {len(doc['disjoint'])} disjointness axioms")
     return 0
 

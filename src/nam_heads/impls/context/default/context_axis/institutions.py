@@ -82,7 +82,7 @@ def org_gazetteer() -> dict:
     rule backend's list. Extraction reads organizations from the store."""
     out = {}
     try:
-        lines = [l.strip() for l in head_file(_ORGS).read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in head_file(_ORGS).read_text(encoding="utf-8").splitlines() if l.strip()]
     except OSError:
         return out
     for name in lines:

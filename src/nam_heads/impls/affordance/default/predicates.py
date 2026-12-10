@@ -181,7 +181,7 @@ def verb_bases() -> FrozenSet[str]:
     """The SEED verb list (data/verb_bases.json). At runtime it reaches the
     extractor through the affordance store's seeding path (predicate_store);
     this loader serves the seed builder and SeedLexicon."""
-    with open(head_file(os.path.join(_DATA, "verb_bases.json"))) as f:
+    with open(head_file(os.path.join(_DATA, "verb_bases.json")), encoding="utf-8") as f:
         return frozenset(json.load(f))
 
 
@@ -197,7 +197,7 @@ def _rule_exceptions() -> Dict[str, str]:
     if not path:
         return {}
     try:
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             return json.load(f)
     except OSError:
         return {}
@@ -236,7 +236,7 @@ def seed_unfolded() -> FrozenSet[str]:
     themselves (data/verb_synonyms_unfolded.json, build_synonyms.py). The
     store seeds an identity synonym doc for each, replacing the old fold."""
     try:
-        with open(head_file(os.path.join(_DATA, "verb_synonyms_unfolded.json"))) as f:
+        with open(head_file(os.path.join(_DATA, "verb_synonyms_unfolded.json")), encoding="utf-8") as f:
             return frozenset(json.load(f)) - frozenset(seed_synonyms())
     except OSError:
         return frozenset()

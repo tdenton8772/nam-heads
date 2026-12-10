@@ -422,19 +422,19 @@ def main():
 
     previous: Dict[str, str] = {}
     if os.path.exists(args.output):
-        with open(args.output) as f:
+        with open(args.output, encoding="utf-8") as f:
             previous = json.load(f)
     unfolded_path = os.path.join(os.path.dirname(args.output), UNFOLDED_FILE)
     previous_unfolded = []
     if os.path.exists(unfolded_path):
-        with open(unfolded_path) as f:
+        with open(unfolded_path, encoding="utf-8") as f:
             previous_unfolded = json.load(f)
 
     os.makedirs(os.path.dirname(args.output), exist_ok=True)
-    with open(args.output, "w") as f:
+    with open(args.output, "w", encoding="utf-8") as f:
         json.dump(synonym_map, f, indent=2, sort_keys=True)
     unfolded = unfolded_words(previous_unfolded, previous, synonym_map)
-    with open(unfolded_path, "w") as f:
+    with open(unfolded_path, "w", encoding="utf-8") as f:
         json.dump(unfolded, f, indent=2)
     logger.info("Unfolded words (identity seed docs): %d -> %s", len(unfolded), unfolded_path)
 
@@ -449,7 +449,7 @@ def main():
     if args.categories:
         category_map = build_category_dict(synonym_map)
         cat_path = os.path.join(data_dir, "verb_categories.json")
-        with open(cat_path, "w") as f:
+        with open(cat_path, "w", encoding="utf-8") as f:
             json.dump(category_map, f, indent=2, sort_keys=True)
         cat_kb = os.path.getsize(cat_path) / 1024
         logger.info("Written %d category entries to %s (%.0f KB)",

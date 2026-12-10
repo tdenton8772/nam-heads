@@ -1258,7 +1258,7 @@ NATIONALITY_SUFFIXES = ("ian", "ean", "ese", "ish", "ic")
 @lru_cache(maxsize=1)
 def person_nouns() -> frozenset:
     try:
-        with open(head_file(_PERSON_NOUNS_PATH)) as f:
+        with open(head_file(_PERSON_NOUNS_PATH), encoding="utf-8") as f:
             return frozenset(line.strip() for line in f if line.strip())
     except OSError:
         return frozenset()
@@ -1272,7 +1272,7 @@ def abstract_nouns() -> frozenset:
     """The seed of the store's kind flag (kind=False): see abstract_nouns.txt.
     Extraction never reads this file; it asks the store (learning.kind_status)."""
     try:
-        with open(head_file(_ABSTRACT_NOUNS_PATH)) as f:
+        with open(head_file(_ABSTRACT_NOUNS_PATH), encoding="utf-8") as f:
             return frozenset(w for w in (line.strip() for line in f) if w and not w.startswith("#"))
     except OSError:
         return frozenset()

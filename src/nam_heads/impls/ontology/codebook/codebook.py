@@ -69,7 +69,7 @@ def parser_fingerprint() -> str:
 
     nlp = host_parser()
     h = hashlib.sha256(features.FEATURE_SPEC.encode())
-    for text in json.loads(head_file(PROBE_PATH).read_text())["texts"]:
+    for text in json.loads(head_file(PROBE_PATH).read_text(encoding="utf-8"))["texts"]:
         doc = nlp.parse(text)
         for sp in doc.sents:
             h.update(repr(features.span_cues(list(sp), sp.ents)).encode())
@@ -128,7 +128,7 @@ class Codebook:
         arr_path = Path(directory) / f"{stem}.npz"
         if not meta_path.is_file() or not arr_path.is_file():
             raise CodebookError(f"codebook artifact missing: {meta_path} / {arr_path}")
-        meta = json.loads(meta_path.read_text())
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
         problems = []
         if meta.get("schema") != SCHEMA:
             problems.append(f"schema {meta.get('schema')!r} != {SCHEMA!r}")
@@ -182,7 +182,7 @@ class Codebook:
         meta = dict(self.meta, schema=SCHEMA, classes=self.classes,
                     temperature=self.temperature, accept=self.accept, margin=self.margin,
                     feature_spec=features.FEATURE_SPEC, tbox=tbox_fingerprint())
-        (directory / f"{stem}.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
+        (directory / f"{stem}.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
     # ---- scoring ----------------------------------------------------------
     def weight(self, vec: np.ndarray) -> np.ndarray:

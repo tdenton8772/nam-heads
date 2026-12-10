@@ -88,7 +88,7 @@ def code_only_head(slot: str, tmp_path: Path, monkeypatch, name: str = "default"
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(p, out / rel)
         files[rel] = rel
-    (out / host.MODEL_JSON).write_text(json.dumps({"files": files}))
+    (out / host.MODEL_JSON).write_text(json.dumps({"files": files}), encoding="utf-8")
     purge(package)
     monkeypatch.setattr(host, "_models_root", None)
     host.set_models_root(models)

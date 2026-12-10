@@ -37,27 +37,27 @@ class POSTagger:
         # POS dictionary (Brown corpus derived)
         path = os.path.join(data_dir, "pos_dictionary.json")
         if os.path.exists(path):
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 self._pos_dict = json.load(f)
             logger.debug("pos_tagger.loaded pos_dict entries=%d", len(self._pos_dict))
 
         # Function words
         path = os.path.join(data_dir, "function_words.json")
         if os.path.exists(path):
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 self._function_words = json.load(f)
 
         # Suffix rules (sorted by length descending for longest-match-first)
         path = os.path.join(data_dir, "suffixes.json")
         if os.path.exists(path):
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 self._suffix_rules = json.load(f)
             self._suffix_rules.sort(key=lambda r: len(r["suffix"]), reverse=True)
 
         # Stopwords
         path = os.path.join(data_dir, "stopwords.json")
         if os.path.exists(path):
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 self._stopwords = set(json.load(f))
 
     def tag(self, tokens: list, sentences: list) -> None:

@@ -208,7 +208,7 @@ def unpack(archive, dest) -> Path:
             target = dest / m.name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(tar.extractfile(m).read())
-    (dest / MANIFEST).write_text(json.dumps(manifest, sort_keys=True, indent=1))
+    (dest / MANIFEST).write_text(json.dumps(manifest, sort_keys=True, indent=1), encoding="utf-8")
     return dest
 
 

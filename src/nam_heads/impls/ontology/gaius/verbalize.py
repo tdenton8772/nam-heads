@@ -105,7 +105,7 @@ def load_annotations(path: str = str(ANNOTATIONS_PATH)) -> Dict[str, dict]:
     p = Path(path)
     if not p.is_file():
         raise AnnotationsError(f"TBox annotations missing: {p} (run tools/verbalize_tbox.py)")
-    doc = json.loads(p.read_text())
+    doc = json.loads(p.read_text(encoding="utf-8"))
     if doc.get("schema") != SCHEMA:
         raise AnnotationsError(f"annotations schema {doc.get('schema')!r} != {SCHEMA!r}")
     if doc.get("tbox") != get_registry().sources:
@@ -160,7 +160,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=str(ANNOTATIONS_PATH))
     a = ap.parse_args(argv)
     doc = extract(_load("bfo", a.bfo), _load("cco", a.cco))
-    Path(a.out).write_text(json.dumps(doc, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
+    Path(a.out).write_text(json.dumps(doc, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     n = doc["classes"]
     print(f"wrote {a.out}: {len(n)} classes, "
           f"{sum(1 for v in n.values() if v['examples'])} with examples, "

@@ -97,7 +97,7 @@ class NERRecognizer:
         for filename, key in _file_label_map.items():
             path = os.path.join(gaz_dir, filename)
             if os.path.exists(path):
-                with open(path) as f:
+                with open(path, encoding="utf-8") as f:
                     entries = {line.strip().lower() for line in f if line.strip()}
                 if key.startswith("_"):
                     # Internal lookup (not a label)

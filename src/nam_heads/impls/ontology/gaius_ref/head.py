@@ -157,7 +157,7 @@ def check_available() -> Optional[str]:
             return f"model file missing: {d / f} (set ${ENV_MODEL_DIR})"
     try:
         T.load()
-        problem = weights_problem(json.loads((d / "export.json").read_text()))
+        problem = weights_problem(json.loads((d / "export.json").read_text(encoding="utf-8")))
     except (T.TBoxError, OSError, ValueError) as e:
         return str(e)
     return problem
@@ -214,7 +214,7 @@ class GaiusRefOntologyEncoder(EncoderHead):
         model_dir = model_dir_of(cfg["model_dir"])
         if not (model_dir / "model.onnx").is_file():
             raise GaiusRefError(f"ColBERT-Zero ONNX export not found in {model_dir} (set ${ENV_MODEL_DIR})")
-        self.export = json.loads((model_dir / "export.json").read_text())
+        self.export = json.loads((model_dir / "export.json").read_text(encoding="utf-8"))
         problem = weights_problem(self.export)
         self.model_substitute = None
         if problem:

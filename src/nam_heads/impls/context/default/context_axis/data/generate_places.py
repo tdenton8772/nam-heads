@@ -354,7 +354,7 @@ def main(data_dir: str) -> None:
         "surfaces": len(places), "demonyms": len(demonyms),
     }
     OUT.write_text(json.dumps({"meta": meta, "places": places, "demonyms": demonyms},
-                              ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+                              ensure_ascii=False, sort_keys=True, separators=(",", ":")), encoding="utf-8")
     print(f"wrote {OUT} surfaces={len(places)} demonyms={len(demonyms)} "
           f"bytes={OUT.stat().st_size}")
 

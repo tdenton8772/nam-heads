@@ -301,7 +301,7 @@ def load(path: str = str(TBOX_PATH)) -> Dict:
     if not p.is_file():
         raise TBoxError(f"gaius TBox artifact missing: {p} (python -m nam_heads.impls.ontology."
                         "gaius_ref.tbox --owl ...)")
-    doc = json.loads(p.read_text())
+    doc = json.loads(p.read_text(encoding="utf-8"))
     if doc.get("schema") != SCHEMA:
         raise TBoxError(f"TBox artifact schema {doc.get('schema')!r} != {SCHEMA!r}")
     src = doc.get("source") or {}
@@ -429,7 +429,7 @@ def load_extension(path: str = str(EXTENSION_PATH)) -> Dict:
     p = Path(path)
     if not p.is_file():
         raise TBoxError(f"ontology artifact missing: {p}")
-    doc = json.loads(p.read_text())
+    doc = json.loads(p.read_text(encoding="utf-8"))
     src = doc.get("source") or {}
     if (doc.get("schema") != "nam-ontology-extension/1" or doc.get("name") != EXTENSION_NAME
             or src.get("gaius_commit") != GAIUS_COMMIT or src.get("owl_sha256") != OWL_SHA256):
@@ -463,7 +463,7 @@ def main(argv=None) -> int:
         if file_sha256(path) != want:
             raise SystemExit(f"{path}: not the pinned file (sha256 {want})")
     doc = extract(owl)
-    Path(a.out).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    Path(a.out).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     rows = doc["classes"]
     print(f"wrote {a.out}: {len(rows)} classes, "
           f"{sum(1 for r in rows if r['text'] == r['label'])} label-only, "
@@ -472,7 +472,7 @@ def main(argv=None) -> int:
     from nam_heads.ontology.registry import base_registry
 
     ext = build_extension(doc, base_registry())
-    EXTENSION_PATH.write_text(json.dumps(ext, indent=1, ensure_ascii=False) + "\n")
+    EXTENSION_PATH.write_text(json.dumps(ext, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     base_registry().extended(ext)          # refuses an extension the registry cannot load
     print(f"wrote {EXTENSION_PATH}: {len(ext['classes'])} classes beyond BFO/CCO, "
           f"{len(ext['emittable'])} emittable, notes {json.dumps(ext['notes'])[:300]}")

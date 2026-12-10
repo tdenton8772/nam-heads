@@ -39,7 +39,7 @@ _meta: dict = {}
 def _load() -> FrozenSet[str]:
     global _nouns, _meta
     if _nouns is None:
-        data = json.loads(head_file(ARTIFACT).read_text())
+        data = json.loads(head_file(ARTIFACT).read_text(encoding="utf-8"))
         if data.get("version") != VERSION:
             raise ValueError(f"{ARTIFACT.name}: version {data.get('version')!r}, expected {VERSION}")
         _meta = {k: v for k, v in data.items() if k != "nouns"}

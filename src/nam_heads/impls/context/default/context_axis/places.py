@@ -55,14 +55,14 @@ PEERAGE = frozenset({"earl", "earls", "duke", "dukes", "count", "counts", "baron
 @lru_cache(maxsize=1)
 def gazetteer() -> Tuple[Dict[str, list], Dict[str, list]]:
     """SEED SOURCE ONLY (seed.py). Extraction reads places from the store."""
-    doc = json.loads(head_file(DATA).read_text())
+    doc = json.loads(head_file(DATA).read_text(encoding="utf-8"))
     return doc["places"], doc["demonyms"]
 
 
 @lru_cache(maxsize=1)
 def first_names() -> frozenset:
     try:
-        return frozenset(l.strip().lower() for l in head_file(_FIRST_NAMES).read_text().splitlines() if l.strip())
+        return frozenset(l.strip().lower() for l in head_file(_FIRST_NAMES).read_text(encoding="utf-8").splitlines() if l.strip())
     except OSError:
         return frozenset()
 

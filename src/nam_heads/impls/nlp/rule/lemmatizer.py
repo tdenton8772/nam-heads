@@ -41,13 +41,13 @@ class Lemmatizer:
         self._exceptions: Dict[str, str] = {}
         path = os.path.join(data_dir, "lemma_exceptions.json")
         if os.path.exists(path):
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 self._exceptions = json.load(f)
             logger.debug("lemmatizer.loaded exceptions=%d", len(self._exceptions))
         known = set(self._exceptions.values())
         path = os.path.join(data_dir, "pos_dictionary.json")
         if os.path.exists(path):
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 known.update(w.lower() for w in json.load(f))
         self._known: FrozenSet[str] = frozenset(known)
 

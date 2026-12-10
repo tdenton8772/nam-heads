@@ -1009,11 +1009,11 @@ class AttributeEncoder(EncoderHead):
             path = Path(wordlist_cfg)
             if path.exists():
                 if path.suffix.lower() in {".txt"}:
-                    with open(path, "r") as f:
+                    with open(path, "r", encoding="utf-8") as f:
                         return set(line.strip().lower() for line in f if line.strip())
                 elif path.suffix.lower() in {".json"}:
                     import json
-                    with open(path, "r") as f:
+                    with open(path, "r", encoding="utf-8") as f:
                         data = json.load(f)
                     if isinstance(data, list):
                         return set(w.strip().lower() for w in data if isinstance(w, str))

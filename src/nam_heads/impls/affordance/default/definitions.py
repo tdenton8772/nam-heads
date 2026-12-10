@@ -87,7 +87,7 @@ _CATEGORY_PATH = os.path.join(os.path.dirname(__file__), "data", "verb_categorie
 def _merge_generated_categories() -> None:
     """Load verb_categories.json and merge entries into VERB_CATEGORIES."""
     try:
-        with open(head_file(_CATEGORY_PATH)) as f:
+        with open(head_file(_CATEGORY_PATH), encoding="utf-8") as f:
             generated = json.load(f)
     except FileNotFoundError:
         return
@@ -250,7 +250,7 @@ _SYNONYM_PATH = os.path.join(os.path.dirname(__file__), "data", "verb_synonyms.j
 def _load_verb_synonyms() -> Dict[str, str]:
     """Load verb synonym dict from generated JSON file."""
     try:
-        with open(head_file(_SYNONYM_PATH)) as f:
+        with open(head_file(_SYNONYM_PATH), encoding="utf-8") as f:
             return json.load(f)
     except FileNotFoundError:
         return {}

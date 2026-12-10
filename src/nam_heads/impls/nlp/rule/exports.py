@@ -15,12 +15,12 @@ _DATA = Path(__file__).resolve().parent / "data"
 @lru_cache(maxsize=1)
 def pos_dictionary() -> Dict[str, str]:
     """The tagger's dictionary: word -> most frequent POS."""
-    with open(head_file(_DATA / "pos_dictionary.json")) as f:
+    with open(head_file(_DATA / "pos_dictionary.json"), encoding="utf-8") as f:
         return json.load(f)
 
 
 def _gazetteer(name: str) -> FrozenSet[str]:
-    with open(head_file(_DATA / "gazetteers" / name)) as f:
+    with open(head_file(_DATA / "gazetteers" / name), encoding="utf-8") as f:
         return frozenset(line.strip().lower() for line in f if line.strip())
 
 

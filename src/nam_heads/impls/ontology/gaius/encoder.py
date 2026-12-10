@@ -72,10 +72,10 @@ class LateInteractionEncoder:
         from nam_heads.sdk.host import ort_session_options
 
         self.model_dir = resolve_model_dir(model_dir)
-        self.meta: Dict = json.loads((self.model_dir / EXPORT_META).read_text())
+        self.meta: Dict = json.loads((self.model_dir / EXPORT_META).read_text(encoding="utf-8"))
         if self.meta.get("precision") != PRECISION:
             raise EncoderError(f"model precision {self.meta.get('precision')!r} != pinned {PRECISION!r}")
-        st = json.loads((self.model_dir / "config_sentence_transformers.json").read_text())
+        st = json.loads((self.model_dir / "config_sentence_transformers.json").read_text(encoding="utf-8"))
         if st.get("do_query_expansion"):
             raise EncoderError("query expansion is not implemented; this model must disable it")
         self.prompts = st["prompts"]

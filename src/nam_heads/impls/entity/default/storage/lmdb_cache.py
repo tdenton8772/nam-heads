@@ -99,7 +99,7 @@ class LmdbEntityCache:
 
             # Acquire flock for initial open (serializes env creation across containers)
             lock_path = os.path.join(path, ".flock")
-            self._lock_fd = open(lock_path, "w")
+            self._lock_fd = open(lock_path, "w", encoding="utf-8")
             fcntl.flock(self._lock_fd, fcntl.LOCK_EX)
             try:
                 self._env = lmdb.open(

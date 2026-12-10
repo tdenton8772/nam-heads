@@ -71,7 +71,7 @@ def class_set_id(classes) -> str:
 
 def _calibration() -> dict:
     try:
-        return json.loads(CALIBRATION_PATH.read_text())
+        return json.loads(CALIBRATION_PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
@@ -177,7 +177,7 @@ def _shared(key: tuple, build):
 def load_calibration(path: Path = CALIBRATION_PATH) -> dict:
     if not Path(path).is_file():
         raise GaiusError(f"calibration missing: {path} (run tools/calibrate.py)")
-    cal = json.loads(Path(path).read_text())
+    cal = json.loads(Path(path).read_text(encoding="utf-8"))
     problems = []
     if cal.get("schema") != CALIBRATION_SCHEMA:
         problems.append(f"schema {cal.get('schema')!r} != {CALIBRATION_SCHEMA!r}")

@@ -253,7 +253,7 @@ class OntologyRegistry:
 @lru_cache(maxsize=1)
 def base_registry() -> OntologyRegistry:
     """The built-in BFO/CCO registry, whatever the manifest selects."""
-    return OntologyRegistry(json.loads(CLASSES_PATH.read_text()))
+    return OntologyRegistry(json.loads(CLASSES_PATH.read_text(encoding="utf-8")))
 
 
 # (artifact path, extended registry) while an implementation's ontology is
@@ -271,7 +271,7 @@ def get_registry() -> OntologyRegistry:
 
 @lru_cache(maxsize=4)
 def _extended_from(path: str) -> OntologyRegistry:
-    return base_registry().extended(json.loads(Path(path).read_text()))
+    return base_registry().extended(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 def use_extension(path: Optional[str]) -> Optional[str]:

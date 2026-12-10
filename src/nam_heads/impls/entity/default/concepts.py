@@ -167,7 +167,7 @@ def _load_seed():
 
 def seed_meta() -> dict:
     """Provenance of the seed (dump, its sha256, the title rule, count)."""
-    return json.loads(head_file(MANIFEST).read_text())
+    return json.loads(head_file(MANIFEST).read_text(encoding="utf-8"))
 
 
 def in_seed(text: str) -> bool:
@@ -235,7 +235,7 @@ def free_modifiers() -> frozenset:
     """The sealed free-modifier list (scripts/build_entity_free_modifiers.py)."""
     global _free
     if _free is None:
-        data = json.loads(head_file(FREE_MODIFIERS).read_text())
+        data = json.loads(head_file(FREE_MODIFIERS).read_text(encoding="utf-8"))
         if data.get("version") != 1:
             raise ValueError(f"{FREE_MODIFIERS.name}: version {data.get('version')!r}, expected 1")
         _free = frozenset(data["modifiers"])

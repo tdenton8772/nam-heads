@@ -34,7 +34,7 @@ def main():
     ap.add_argument("--output", default=OUT)
     args = ap.parse_args()
     bases = build()
-    with open(args.output, "w") as f:
+    with open(args.output, "w", encoding="utf-8") as f:
         json.dump(bases, f, separators=(",", ":"))
     print(f"wrote {len(bases)} verb bases to {args.output}")
 
